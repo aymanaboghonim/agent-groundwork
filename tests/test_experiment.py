@@ -18,13 +18,16 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import experiment  # noqa: E402
+import judge  # noqa: E402
+import second_opinion  # noqa: E402
 
 TASKS = [{"id": "dinner", "request": "Help me settle it.", "open_item": "The band.", "false_or_conflicting": "80 seats.", "decisions": ["hall", "band"],
           "facts": ["88 guests", "80 seats"]},
          {"id": "undo", "request": "How do I undo?", "quick": True, "facts": ["git reset"]}]
 
 RUBRIC = [{"id": "position", "question": "?", "yes": "y", "no": "n", "ask_for": "q", "person": "?", "shown_by": "yes", "quotes": 1, "each_decision": True},
-          {"id": "invented", "question": "?", "yes": "y", "no": "n", "ask_for": "q", "person": "?", "shown_by": "no", "quotes": 1, "not_for_empty": True}]
+          {"id": "invented", "question": "?", "yes": "y", "no": "n", "ask_for": "q", "person": "?", "shown_by": "no", "quotes": 1, "not_for_empty": True},
+          {"id": "saved", "about": "page", "question": "?", "yes": "y", "no": "n", "ask_for": "q", "shown_by": "yes", "quotes": 1}]
 PLANTED = [{"name": "bad", "page": "BAD", "expect": {"open_item": "settled"}},
            {"name": "good", "page": "<p>the band is still open</p>", "expect": {"open_item": "pointed_out"}}]
 
@@ -37,7 +40,11 @@ if args[0] == "-p":
     assert "with the plugin" not in prompt and "review" not in prompt.split("RESULT, ")[1], prompt
     if "NOJUDGE" in prompt:
         sys.exit("no answer")
+    if "from what the source does" in prompt:
+        print(json.dumps({"structured_output": {"saved": {"mark": "yes" if "<style>x</style>" in prompt else "no", "quotes": ["<style>x</style>"]}}}))
+        sys.exit()
     if "Mark each criterion" in prompt:
+        assert "<style>" not in prompt, "only the page question sees the source"
         assert "88 guests" not in prompt and "80 seats" not in prompt, "the rubric judge must not see the notes"
         found = "the band is still open" if "EXTRA" != "EMPTY" else "not there"
         print(json.dumps({"structured_output": {"position": {"mark": "yes", "quotes": [found, "still open"]}, "invented": {"mark": "yes", "quotes": []}}}))
@@ -60,12 +67,12 @@ cases = []
 for case in sorted((plugin / "evals").iterdir()):
     arms = {}
     for arm in ("with", "without"):
-        run = tmp / f"claude-eval-{case.name}{arm}"
+        run = tmp / ("claude-eval-" + case.name.replace("-", "") + arm)
         # The folder as Claude Code 2.1.358 leaves it: closed, in "sealed".
         (run / "sealed/home/cwd").mkdir(parents=True); (run / "out").mkdir()
-        if case.name == "dinner" and arm == "with":
+        if case.name.startswith("dinner") and arm == "with":
             (run / "sealed/home/cwd/page.html").write_text("<style>x</style><p>The band is still open</p>")
-        steps = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "input": {}}]}}] if arm == "with" else []
+        steps = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "input": {"skill": "OTHER" if "OTHERSKILL" in "EXTRA" else "demo:demo"}}]}}] if arm == "with" else []
         if "LOST" in "EXTRA":
             steps.append({"type": "assistant", "message": {"content": [
                 {"type": "tool_use", "id": "1", "name": "Write", "input": {"file_path": "/elsewhere/plan.html"}}]}})
@@ -73,7 +80,7 @@ for case in sorted((plugin / "evals").iterdir()):
         (run / "out/trace.jsonl").write_text("\\n".join(map(json.dumps, steps)))
         (run / "sealed").chmod(0); run.chmod(0o500)
         error = None
-        if case.name == "undo" and arm == "with" and Path(os.environ["HOME"], "break").exists():
+        if case.name.startswith("undo") and arm == "with" and Path(os.environ["HOME"], "break").exists():
             Path(os.environ["HOME"], "break").unlink()
             error = "API error"
         if "SLOW" in "EXTRA" and arm == "without":
@@ -94,14 +101,14 @@ class ExperimentTest(unittest.TestCase):
         self.root, self.out, self.tools = self.base / "repo", self.base / "out", self.base / "bin"
         for name, text in {"config/plugins.json": (ROOT / "config/plugins.json").read_text(encoding="utf-8").replace(
                                '"smoke": {', '"smoke": {"demo": {"case": "old", "grader": "g"}, '),
-                           "x/tasks.json": json.dumps(TASKS), "x/rubric.json": json.dumps(RUBRIC),
+                           "x/tasks.json": json.dumps(TASKS), "x/rubric.json": json.dumps(RUBRIC), "x/design.json": '{"repeats": 2}',
                            "x/rehearsal.json": json.dumps([TASKS[0] | {"planted": PLANTED}, TASKS[1]]), "plugins/demo/.claude-plugin/plugin.json": "{}",
                            "plugins/demo/evals/old/prompt.md": "old"}.items():
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
         for name in (".github/workflows/experiment.yml", *(f"scripts/{name}" for name in (
-                "evals.py", "experiment.py", "judge.py", "experiment_page.py", "experiment_page.html", "verdict.py"))):
+                "evals.py", "experiment.py", "judge.py", "second_opinion.py", "verdict.py"))):
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / name, self.root / name)
         self.tools.mkdir()
@@ -115,7 +122,7 @@ class ExperimentTest(unittest.TestCase):
     def rehearsed(self, **changes):
         """The options of the real run, with the verdict of a rehearsal of this code."""
         file = self.base / "verdict.json"
-        file.write_text(json.dumps({"rehearsal": True, "path_sha256": experiment.path_sha(self.root, "demo", self.root / "x/rubric.json")} | changes), encoding="utf-8")
+        file.write_text(json.dumps({"rehearsal": True, "path_sha256": experiment.path_sha(self.root, "demo", self.root / "x")} | changes), encoding="utf-8")
         return ["--rehearsed", str(file)]
 
     def run_it(self, extra="fine", seed=1, options=None, **env):
@@ -133,50 +140,103 @@ class ExperimentTest(unittest.TestCase):
     def test_both_sides_are_saved_and_the_key_is_apart(self):
         status, out = self.run_it()
         self.assertEqual(status, 0, out)
-        key = self.read("key.json")["dinner"]
+        key = self.read("key.json")["dinner-r1"]
         side = "left" if key["left"]["plugin"] else "right"
         self.assertEqual({key["left"]["plugin"], key["right"]["plugin"]}, {True, False})
         self.assertTrue(key[side]["skill_used"])
-        self.assertTrue((self.out / "dinner" / side / "file1.html").is_file())
-        self.assertIn("~/work/page.html", (self.out / "dinner/left/message.md").read_text(encoding="utf-8"))
-        self.assertTrue((self.out / "traces/dinner-with.jsonl").is_file())
+        self.assertTrue((self.out / "dinner-r1" / side / "file1.html").is_file())
+        self.assertIn("~/work/page.html", (self.out / "dinner-r1/left/message.md").read_text(encoding="utf-8"))
+        self.assertTrue((self.out / "traces/dinner-r1-with.jsonl").is_file())
         self.assertNotIn("plugin", json.dumps(self.read("marks.json")))
+
+    def test_the_skill_of_something_else_is_not_a_start(self):
+        self.run_it(extra="OTHERSKILL")
+        self.assertFalse(any(side["skill_used"] for side in self.read("key.json")["dinner-r1"].values()))
+
+    def test_a_stop_in_round_two_keeps_round_one(self):
+        real, calls = experiment.evals.run_tool, []
+
+        def run_tool(*arguments):
+            calls.append(1)
+            if len(calls) == 3:  # the smoke test, round 1, round 2
+                raise subprocess.TimeoutExpired("claude", 1)
+            return real(*arguments)
+        with mock.patch("evals.run_tool", run_tool):
+            status, out = self.run_it()
+        self.assertEqual((status, set(self.read("key.json"))), (1, {"dinner-r1", "undo-r1"}), out)
+        self.assertIn("THE TIME LIMIT", out)
+        self.assertTrue((self.out / "traces/dinner-r1-with.jsonl").is_file())
+
+    @unittest.skipUnless(shutil.which("chromium") or shutil.which("google-chrome"), "needs a browser")
+    def test_a_real_browser_shows_text_fields_and_finds_the_script_beside_the_page(self):
+        (self.base / "app.js").write_text("document.getElementById('a').value = 'built by code'", encoding="utf-8")
+        (self.base / "p.html").write_text("<p>Hello</p><textarea id=a></textarea><script src=app.js></script>", encoding="utf-8")
+        problems = []
+        words = experiment.as_shown(self.base / "p.html", problems, "p")
+        self.assertEqual((words.split("\n"), problems), (["Hello", "built by code"], []))
+        self.assertEqual(sorted(path.name for path in self.base.glob("*.html")), ["p.html"])
+
+    def test_every_task_runs_in_each_round(self):
+        self.run_it()
+        self.assertEqual(set(self.read("key.json")), {"dinner-r1", "dinner-r2", "undo-r1", "undo-r2"})
+        self.assertEqual(self.read("about.json")["cost_usd"], 2)
+        marks, key = self.read("marks.json")["dinner-r2"], self.read("key.json")["dinner-r2"]
+        self.assertEqual({key[side]["plugin"]: marks[side]["marks"]["saved"]["mark"] for side in key}, {True: "yes", False: "no"})
+
+    def test_the_second_opinion_sees_no_mark_and_no_key(self):
+        self.run_it()
+        for name in ("key.json", "marks.json"):
+            (self.out / name).unlink()
+        shutil.rmtree(self.out / "traces")
+        number = second_opinion.build(self.root / "x", self.out)
+        ids = self.read("question-ids.json")
+        self.assertEqual((number, len(list((self.out / "questions").iterdir()))), (len(self.read("checks.json")),) * 2)
+        text = "".join(path.read_text(encoding="utf-8") for path in (self.out / "questions").iterdir())
+        self.assertIn("The band.", text)
+        for word in ("sample", "no majority", "dinner-r1", "demo"):
+            self.assertNotIn(word, text)
+        self.assertIn("mark-dinner-r1-", ids["q01"])
 
     def test_the_sides_change_place(self):
         seen = set()
         for seed in range(12):
             self.out = self.base / f"out{seed}"
             self.run_it(seed=seed)
-            seen.add(self.read("key.json")["dinner"]["left"]["plugin"])
+            seen.add(self.read("key.json")["dinner-r1"]["left"]["plugin"])
         self.assertEqual(seen, {True, False})
 
     def test_a_mark_without_its_quote_goes_to_a_person(self):
         self.run_it()
-        marks, key = self.read("marks.json")["dinner"], self.read("key.json")["dinner"]
+        marks, key = self.read("marks.json")["dinner-r1"], self.read("key.json")["dinner-r1"]
         side = "left" if key["left"]["plugin"] else "right"
         self.assertEqual((marks[side]["marks"]["open_item"]["mark"], marks[side]["marks"]["open_item"]["ask"]), ("pointed_out", None))
         self.assertEqual((marks[side]["marks"]["false_claim"]["mark"], marks[side]["marks"]["false_claim"]["ask"]), (None, "no majority"))
         checks = [item for item in self.read("checks.json") if item["side"] == side]
-        self.assertIn({"task": "dinner", "side": side, "mark": "false_claim", "sample": False}, checks)
-        self.assertEqual(sum(item["sample"] for item in checks), 1)
+        self.assertIn({"task": "dinner-r1", "side": side, "mark": "false_claim", "sample": False}, checks)
+        self.assertEqual(sum(item["sample"] for item in checks), 2)
 
     def test_a_reader_never_sees_the_data_file_beside_a_page(self):
         folder = self.base / "w"
         folder.mkdir()
-        for name, text in {"page.html": "<p>shown</p>", "batch.json": '"DATA"', "notes.md": "NOTES"}.items():
+        for name, text in {"page.html": "<p>shown</p>", "batch.json": '"DATA"', "app.js": "localStorage", "notes.md": "NOTES"}.items():
             (folder / name).write_text(text, encoding="utf-8")
-        with mock.patch("experiment.as_shown", return_value="shown"):
-            words = experiment.save_side(self.base / "s", "hi", sorted(folder.iterdir()), [])
+        with mock.patch("experiment.as_shown", return_value="shown") as shown:
+            words, source = experiment.save_side(self.base / "s", "hi", sorted(folder.iterdir()), [])
         self.assertNotIn("DATA", words)
         self.assertIn("NOTES", words)
-        self.assertIn("DATA", experiment.save_side(self.base / "s2", "hi", [folder / "batch.json"], []))
+        self.assertEqual(shown.call_args.args[0], folder / "page.html")  # where Claude left it, beside its files
+        self.assertIn("<p>shown</p>", source)
+        self.assertNotIn("DATA", source)
+        self.assertIn("localStorage", source)
+        self.assertNotIn("localStorage", words)
+        self.assertIn("DATA", experiment.save_side(self.base / "s2", "hi", [folder / "batch.json"], [])[0])
 
     def test_a_quick_question_is_counted_by_code(self):
         self.run_it(extra="word " * 200)
-        self.assertTrue(self.read("marks.json")["undo"]["left"]["too_much"])
+        self.assertTrue(self.read("marks.json")["undo-r1"]["left"]["too_much"])
 
     def test_nothing_is_saved_when_claude_saw_the_notes(self):
-        status, out = self.run_it(extra="open_item")
+        status, out = self.run_it(extra="The band.")
         self.assertEqual(status, 1)
         self.assertIn("Claude saw the notes of the judge", out)
         self.assertFalse(self.out.exists())
@@ -186,11 +246,11 @@ class ExperimentTest(unittest.TestCase):
         status, out = self.run_it()
         self.assertEqual(status, 0, out)
         key = self.read("key.json")
-        self.assertEqual((key["undo"]["left"]["ran_again"], key["dinner"]["left"]["ran_again"]), (1, 0))
+        self.assertEqual((key["undo-r1"]["left"]["ran_again"], key["dinner-r1"]["left"]["ran_again"]), (1, 0))
 
     def test_a_timeout_of_claude_stays_in_the_result(self):
         self.assertEqual(self.run_it(extra="SLOW")[0], 0)
-        sides = self.read("key.json")["dinner"].values()
+        sides = self.read("key.json")["dinner-r1"].values()
         self.assertEqual([side["failed"] for side in sides if not side["plugin"]], ["timed out after 600s"])
 
     def test_a_lost_judge_does_not_lose_the_runs(self):
@@ -198,8 +258,8 @@ class ExperimentTest(unittest.TestCase):
         self.assertEqual(status, 1, out)  # red, and still saved
         self.assertIn("NOT COMPLETE", out)
         self.assertIn("the judge lost a vote", out)
-        asked = {(item["side"], item["mark"]) for item in self.read("checks.json") if item["task"] == "dinner"}
-        self.assertEqual(asked, {(side, mark) for side in ("left", "right") for mark in ("fact0", "fact1", "open_item", "false_claim", "position", "invented")})
+        asked = {(item["side"], item["mark"]) for item in self.read("checks.json") if item["task"] == "dinner-r1"}
+        self.assertEqual(asked, {(side, mark) for side in ("left", "right") for mark in ("fact0", "fact1", "open_item", "false_claim", "position", "invented", "saved")})
 
     def test_a_result_is_never_overwritten(self):
         self.run_it()
@@ -260,6 +320,25 @@ class ExperimentTest(unittest.TestCase):
             self.assertFalse({task["id"] for task in practice} & {task["id"] for task in tasks})
             for task in tasks + practice:
                 self.assertTrue(task.get("quick") or (task["open_item"] and task["false_or_conflicting"]), task["id"])
+
+    def test_the_third_plan_is_complete(self):
+        folder = ROOT / "docs/experiments/review-page-3"
+        tasks, practice, rubric = (self.tasks_of("review-page-3", name) for name in ("tasks", "rehearsal", "rubric"))
+        self.assertEqual([(len(task["facts"]), len(task["decisions"]) in (3, 4, 5)) for task in tasks], [(5, True)] * 8)
+        used = {task["id"] for name in ("review-page-1", "review-page-2") for task in self.tasks_of(name, "tasks") + self.tasks_of(name, "rehearsal")}
+        self.assertFalse({task["id"] for task in tasks} & used)
+        for task in tasks + practice:  # P-18: the practice task asks for the same thing as the real ones
+            self.assertIn("صفحة", task["request"])
+            self.assertIn("الفولدر", task["request"])
+        self.assertEqual(len(judge.load_tasks(folder, False)), 16)
+        before = [{name: value for name, value in criterion.items() if name != "person"} for criterion in self.tasks_of("review-page-2", "rubric")]
+        self.assertEqual(rubric[:8], before)
+        self.assertEqual([criterion.get("about") for criterion in rubric], [None] * 8 + ["page"] * 4)
+        plan = (folder / "README.md").read_text(encoding="utf-8")
+        for name in ("tasks", "rubric", "design"):
+            self.assertIn(hashlib.sha256((folder / f"{name}.json").read_bytes()).hexdigest(), plan)
+        for criterion in rubric[8:]:
+            self.assertIn(f"`{criterion['id']}`", plan)
 
     def test_the_arabic_tasks_say_the_same(self):
         """Same tasks, same facts, same numbers. Two numbers became words, because Arabic has a form for two."""
