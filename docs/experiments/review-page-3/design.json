@@ -1,0 +1,11 @@
+{
+  "repeats": 2,
+  "limits": {
+    "started": 14,
+    "fewer_traps": 4,
+    "fewer_facts": 6,
+    "tasks_lower": 6,
+    "tasks_higher": 7,
+    "other_marks": 4
+  }
+}

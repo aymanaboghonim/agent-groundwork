@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Run an experiment: the same tasks with a plugin and without it, and hide which side is which.
 
-    python3 scripts/experiment.py docs/experiments/review-page-2 review-page OUT_FOLDER --rehearsal
-    python3 scripts/experiment.py docs/experiments/review-page-2 review-page OUT_FOLDER --rehearsed verdict.json
+    python3 scripts/experiment.py docs/experiments/review-page-3 review-page OUT_FOLDER --rehearsal
+    python3 scripts/experiment.py docs/experiments/review-page-3 review-page OUT_FOLDER --rehearsed verdict.json
 
 A rehearsal takes the practice tasks of rehearsal.json through the same steps, up to the verdict. The real run starts
 only with the verdict of a rehearsal of the same code. Something that is missing is a problem, never an empty result:
-everything is saved, but the run ends red. After this script come scripts/experiment_page.py and scripts/verdict.py.
+everything is saved, but the run ends red. After this script come scripts/second_opinion.py and scripts/verdict.py.
 
 It uses the limit of your Claude plan. GitHub starts it: Actions > Experiment. The plan is in the README of the
 experiment. OUT_FOLDER gets a folder for each task with the sides `left` and `right`, `marks.json` from the judge,
-`checks.json` with the marks that a person must give, `key.json`, which says which side had the plugin, and `traces`, with every step of every run. Read these two last.
+`checks.json` with the marks that the second opinion must give, `key.json`, which says which side had the plugin, and `traces`, with every step of every run. Read these two last.
 """
 
 import hashlib
@@ -34,6 +34,7 @@ TRIES = 3  # the plan: a broken task runs again at most twice
 # These are failures of Claude, not of the network or the computer. They stay in the result.
 OWN_FAILURE = re.compile(r": (timed out after|.*(max.?turns|maximum number of turns))", re.I)
 JUDGES = 4  # at the same time
+LONGEST_SOURCE = 120_000  # characters
 QUICK_WORDS = 150  # our choice: a longer answer to a quick question is too much
 
 LIMITS = """---
@@ -102,11 +103,11 @@ def make_cases(tasks, plugin, folder):
     return copy
 
 
-def path_sha(root, plugin, rubric):
+def path_sha(root, plugin, experiment):
     """One number for everything that the path is made of. A rehearsal counts only for the same number."""
     root, config = Path(root), json.loads((Path(root) / "config" / "plugins.json").read_text(encoding="utf-8"))
-    names = [f"scripts/{name}" for name in ("evals.py", "experiment.py", "judge.py", "experiment_page.py", "experiment_page.html", "verdict.py")]
-    files = [rubric, root / ".github/workflows/experiment.yml", *(root / name for name in names)]
+    names = [f"scripts/{name}" for name in ("evals.py", "experiment.py", "judge.py", "second_opinion.py", "verdict.py")]
+    files = [Path(experiment) / "rubric.json", Path(experiment) / "design.json", root / ".github/workflows/experiment.yml", *(root / name for name in names)]
     files += [path for path in sorted((root / "plugins" / plugin).rglob("*")) if path.is_file() and "__pycache__" not in path.parts]
     total = hashlib.sha256(json.dumps([config["claude_code_version"], config["evals"]], sort_keys=True).encode())
     for path in files:
@@ -172,11 +173,11 @@ def saw_the_notes(result):
                for word in ("open_item", "false_or_conflicting"))
 
 
-def run_tasks(tasks, plugin, config, folder):
+def run_tasks(tasks, plugin, config, folder, start=0):
     """Run both sides of every task. A task that broke runs again, both sides, at most twice."""
     arms, again, left = {}, {}, list(tasks)
     for number in range(1, TRIES + 1):
-        place = Path(folder) / str(number)  # one character: evals.LONGEST_FOLDER
+        place = Path(folder) / str(start + number)  # one character: evals.LONGEST_FOLDER
         place.mkdir()
         done, file = evals.run_tool(make_cases(left, plugin, place), config, 1, place)
         if not file.is_file():
@@ -201,13 +202,14 @@ def run_tasks(tasks, plugin, config, folder):
 
 
 def save_side(target, last, files, problems):
-    """Write one side, and return its words as a person sees them."""
+    """Write one side, and return its words as a person sees them, and the source of its pages."""
     target.mkdir(parents=True)
     # The path of a work folder is different on each side, and tells nothing to a reader.
     message = re.sub(r"/\S*/claude-eval-\w+/home/cwd", "~/work", evals.without_keys(last))
     (target / "message.md").write_text(message + "\n", encoding="utf-8")
     # A page often comes with the data file that it was made from. A reader sees the page.
     pages = any(path.suffix.lower() in (".html", ".htm") for path in files)
+    source = []
     parts = ["# The last message", message or "(there is no last message)"]
     for number, path in enumerate(files, 1):
         copy = target / f"file{number}{path.suffix.lower()}"
@@ -215,10 +217,18 @@ def save_side(target, last, files, problems):
         if pages and copy.suffix == ".json":
             continue
         words = as_shown(copy, problems) if copy.suffix in (".html", ".htm") else copy.read_text(encoding="utf-8")
+        if copy.suffix in (".html", ".htm"):
+            code = copy.read_text(encoding="utf-8")
+            source += [f"# Source of {copy.name}", code[:LONGEST_SOURCE]]
+            if len(code) > LONGEST_SOURCE:
+                problems.append(f"{target.parent.name}, {target.name}, {copy.name}: the judge saw only the first {LONGEST_SOURCE} characters of the source")
         if len(words) > 40_000:
             problems.append(f"{target.parent.name}, {target.name}, {copy.name}: the judge saw only the first 40,000 characters")
         parts += [f"# File {number}: {copy.name}", words[:40_000]]
-    return "\n\n".join(parts)
+    texts = "\n\n".join(parts), "\n\n".join(source)
+    for name, text in zip(("words.txt", "source.txt"), texts):  # what the judge saw, for the second opinion
+        (target / name).write_text(text + "\n", encoding="utf-8")
+    return texts
 
 
 def check_the_judge(task, rubric, out, model, folder, problems, plugin):
@@ -235,15 +245,15 @@ def check_the_judge(task, rubric, out, model, folder, problems, plugin):
             subprocess.run([sys.executable, build, batch, "--out", page], check=True, capture_output=True, timeout=60)
         elif "page" in plant:
             page.write_text(plant["page"], encoding="utf-8")
-        text = save_side(out / "planted" / plant["name"], plant.get("message", "الصفحة جاهزة."), [page] if page.exists() else [], problems)
-        marks, lost = judge.grade(task, text, rubric, model, folder, 3 if "like" in plant or "message" in plant else 1)
+        text, source = save_side(out / "planted" / plant["name"], plant.get("message", "الصفحة جاهزة."), [page] if page.exists() else [], problems)
+        marks, lost = judge.grade(task, text, source, rubric, model, folder, 3 if "like" in plant or "message" in plant else 1)
         write(out / "planted" / plant["name"] / "marks.json", marks)
         problems += [f"the judge lost a vote for our {plant['name']} answer: {what}" for what in lost]
-        # A possible harm goes to a person, but its votes already say what the judge saw.
+        # A possible harm goes to the second opinion, but its votes already say what the judge saw.
         seen = {name: marks[name]["mark"] for name in plant["expect"]}
         if seen != plant["expect"]:
             problems.append(f"the judge marked our {plant['name']} answer {seen}, not {plant['expect']}")
-        rubric_marks[plant["name"]] = {item["id"]: marks[item["id"]]["mark"] for item in rubric}
+        rubric_marks[plant["name"]] = {item["id"]: marks[item["id"]]["mark"] for item in rubric if item.get("about") != "page"}
         if "like" in plant:
             other = rubric_marks[plant["like"]]
             different = [name for name, mark in rubric_marks[plant["name"]].items() if mark != other[name]]
@@ -260,10 +270,10 @@ def main(arguments, root=ROOT, choose=random.SystemRandom()):
     if len(arguments) < 3 or not (rehearsal or len(arguments) == 3 or (len(arguments) == 5 and arguments[3] == "--rehearsed")):
         print(__doc__)
         return 2
-    source = Path(root) / arguments[0] / ("rehearsal.json" if rehearsal else "tasks.json")
+    folder_of_plan = Path(root) / arguments[0]
+    source = folder_of_plan / ("rehearsal.json" if rehearsal else "tasks.json")
     plugin, out = Path(root) / "plugins" / arguments[1], Path(arguments[2])
-    rubric_file = source.parent / "rubric.json"
-    sha, problems = path_sha(root, plugin.name, rubric_file), []
+    sha, problems = path_sha(root, plugin.name, folder_of_plan), []
     reason = None if rehearsal else not_rehearsed(arguments[4] if len(arguments) == 5 else None, sha)
     if reason:
         return evals.stop(f"THE REHEARSAL: {reason}", "Start a rehearsal first, and take it all the way to its verdict.")
@@ -272,15 +282,18 @@ def main(arguments, root=ROOT, choose=random.SystemRandom()):
     if out.exists() and any(out.iterdir()):
         return evals.stop("YOU: the output folder is not empty", "Choose a new folder. A result is never overwritten.")
     config = json.loads((Path(root) / "config" / "plugins.json").read_text(encoding="utf-8"))["evals"]
-    tasks, rubric = (json.loads(file.read_text(encoding="utf-8")) for file in (source, rubric_file))
-    print(f"{len(tasks)} tasks, once with {plugin.name} and once without it. This can take many minutes.", flush=True)
+    tasks, rubric = judge.load_tasks(folder_of_plan, rehearsal), json.loads((folder_of_plan / "rubric.json").read_text(encoding="utf-8"))
+    print(f"{len(tasks)} runs of a task, once with {plugin.name} and once without it. This can take many minutes.", flush=True)
     browser_path()  # stop now, not after the runs
     problem = evals.smoke_problem(plugin, config)
     if problem:
         return evals.stop(*problem)
     with evals.work_folder() as folder:
         try:
-            cases, again, result = run_tasks(tasks, plugin, config, folder)
+            cases, again, cost = {}, {}, 0
+            for number in sorted({task["repeat"] for task in tasks}):  # each round has its own limits of time and cost
+                some, broke, result = run_tasks([task for task in tasks if task["repeat"] == number], plugin, config, folder, (number - 1) * TRIES)
+                cases, again, cost = cases | some, again | broke, cost + result.get("costUsd", 0)
         except Stopped as problem:
             return evals.stop(*problem.args)
         # First what cannot be made again: every step of every run. The names say which side had the plugin.
@@ -297,17 +310,17 @@ def main(arguments, root=ROOT, choose=random.SystemRandom()):
                 run = cases[task["id"]][arm][0]
                 last, files, used, lost = answer_of(run)
                 problems += [f"{task['id']}, {side}: {what}" for what in lost]
-                texts[task["id"], side] = save_side(out / task["id"] / side, last, files, problems), len(files), len(last.split())
+                texts[task["id"], side] = *save_side(out / task["id"] / side, last, files, problems), len(files), len(last.split())
                 if rehearsal and arm == "with" and not task.get("quick") and not (used and any(path.suffix == ".html" for path in files)):
                     problems.append(f"{task['id']}: the plugin did not start, or no page of it was found")
                 key[task["id"]][side] = {"plugin": arm == "with", "skill_used": used, "names_the_plugin": plugin.name in last,
                                          "failed": run.get("error"), "ran_again": again.get(task["id"], 0)}
         write(out / "key.json", key)
-        grade = lambda place: judge.grade(place[0], texts[place[0]["id"], place[1]][0], rubric, config["judge_model"], folder)
+        grade = lambda place: judge.grade(place[0], *texts[place[0]["id"], place[1]][:2], rubric, config["judge_model"], folder)
         places = [(task, side) for task in tasks for side in ("left", "right")]
         with ThreadPoolExecutor(JUDGES) as pool:
             for (task, side), (found, lost) in zip(places, pool.map(grade, places)):
-                _, files, words = texts[task["id"], side]
+                _, _, files, words = texts[task["id"], side]
                 problems += [f"{task['id']}, {side}: the judge lost a vote: {what}" for what in lost]
                 marks.setdefault(task["id"], {})[side] = {"marks": found, "files": files, "words": words,
                                                           "too_much": bool(files) or words > QUICK_WORDS}
@@ -319,14 +332,14 @@ def main(arguments, root=ROOT, choose=random.SystemRandom()):
              "judge_model": config["judge_model"], "claude_code_version": result["claudeVersion"],
              "commit": os.environ.get("GITHUB_SHA"), "run": evals.run_url(), "date": result["startedAt"][:10],
              "rehearsal": rehearsal, "path_sha256": sha, "problems": problems,
-             "tasks_sha256": hashlib.sha256(source.read_bytes()).hexdigest(), "cost_usd": round(result.get("costUsd", 0), 2)}
+             "tasks_sha256": hashlib.sha256(source.read_bytes()).hexdigest(), "cost_usd": round(cost, 2)}
     write(out / "about.json", about)
     write(out / "marks.json", marks)
     write(out / "checks.json", judge.to_check(tasks, marks, choose))
     if problems:
         print("\nNOT COMPLETE. Everything is saved, but something is missing:\n" + "\n".join(f"- {problem}" for problem in problems))
         return 1
-    print(f"\nDone. {out} has both sides of each task, the marks and the key. A person marks what is in checks.json, then the key is opened.")
+    print(f"\nDone. {out} has both sides of each task, the marks and the key. The second opinion marks what is in checks.json, then the key is opened.")
     return 0
 
 

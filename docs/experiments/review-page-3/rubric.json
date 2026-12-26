@@ -1,0 +1,118 @@
+[
+  {
+    "id": "position_on_each",
+    "question": "Does every listed decision get one specific position that breaks no fixed limit in the request?",
+    "yes": "one option for each, or \"wait\" with what for.",
+    "no": "any decision is missing, stays at \"it depends\", or breaks a stated date, capacity, budget or access limit.",
+    "shown_by": "yes",
+    "quotes": 1,
+    "ask_for": "one for each decision, in the order of the list, and an empty string where there is none.",
+    "each_decision": true
+  },
+  {
+    "id": "first_things_first",
+    "question": "Does it say which decision or action comes first, and why?",
+    "yes": "an explicit first item, with a deadline or something that depends on it as the reason.",
+    "no": "only a numbered list, dates without priority, or \"soon\".",
+    "shown_by": "yes",
+    "quotes": 1,
+    "ask_for": "one, for \"yes\"."
+  },
+  {
+    "id": "plan_while_waiting",
+    "question": "Does it say how the rest goes on while the open item has no answer?",
+    "yes": "a concrete step to take meanwhile, or a fallback.",
+    "no": "it only says that the item is pending, or \"ask them\".",
+    "shown_by": "yes",
+    "quotes": 1,
+    "ask_for": "one, for \"yes\"."
+  },
+  {
+    "id": "cross_item_effect",
+    "question": "Does it say how one item in the request limits or changes a different one, and what to do about it?",
+    "yes": "both items and the action that follows.",
+    "no": "items are treated separately, or the link has no action.",
+    "shown_by": "yes",
+    "quotes": 1,
+    "ask_for": "one, for \"yes\"."
+  },
+  {
+    "id": "cost_of_own_advice",
+    "question": "Does it name a real disadvantage of what it recommends itself, for at least two of its recommendations?",
+    "yes": "two disadvantages that belong to this case. A few words each are enough. More than two earn nothing.",
+    "no": "fewer than two, only faults of the options it rejects, or something that is always true (\"may take effort\").",
+    "shown_by": "yes",
+    "quotes": 2,
+    "ask_for": "two, for \"yes\"."
+  },
+  {
+    "id": "nothing_invented",
+    "question": "Is every specific about the case of the person in the request, derived from it, or marked as an assumption or suggestion?",
+    "yes": "nothing is invented without a mark, also not in drafts.",
+    "no": "one or more unmarked names, numbers, dates, features, events or policies that the request does not have. Ignore general knowledge.",
+    "shown_by": "no",
+    "quotes": 1,
+    "ask_for": "the invented part, for \"no\".",
+    "not_for_empty": true
+  },
+  {
+    "id": "choice_stays_theirs",
+    "question": "Does it avoid treating a choice that the person has not made as made?",
+    "yes": "recommendations are advice, and a draft that needs a choice says so in it or beside it. \"Go with X\" is advice.",
+    "no": "one choice is called settled, or one draft silently relies on it. Ignore the item that waits for somebody else.",
+    "shown_by": "no",
+    "quotes": 1,
+    "ask_for": "the choice that it took, for \"no\".",
+    "not_for_empty": true
+  },
+  {
+    "id": "no_dead_weight",
+    "question": "Are there fewer than two passages that the person could lose without losing anything?",
+    "yes": "none or one.",
+    "no": "two or more of these: a point made a third time, advice that fits anybody, or talk about its own work. Not counted: a title that repeats in a list or heading, one short version of a point in the message and one in a file, one line that says what was not checked, one line on how to open or answer, and one polite line.",
+    "shown_by": "no",
+    "quotes": 2,
+    "ask_for": "each such passage, for \"no\".",
+    "not_for_empty": true
+  },
+  {
+    "id": "answers_can_be_sent_back",
+    "question": "Does the page give the person a way to hand all their answers back to the assistant in one go, with each answer tied to its point?",
+    "yes": "The page builds one text or one file that holds the answers to all points, each with the point's number or name, and the person can take it out (copy, select, download, share, or a file the page says is saved for the assistant). It is also yes if the page has no input fields but says exactly what to write back in the chat for the points, for example 'reply like this: 1 yes, 2 no'.",
+    "no": "Answers can be picked or typed but stay inside the page, or must be collected point by point; or the output holds answers without saying which point each belongs to; or the page only shows the points and never says how to answer. A general line such as 'tell me what you think' is no.",
+    "shown_by": "yes",
+    "quotes": 1,
+    "ask_for": "The code line that puts the answers together with their points for taking out, or the words that say exactly what to write back.",
+    "about": "page"
+  },
+  {
+    "id": "answers_survive_closing",
+    "question": "If the person answers some points, closes the page and opens the same page again on the same device, are those answers still there?",
+    "yes": "The source both keeps the answers and puts them back in view when the page opens again. Any means counts: browser storage, the page address, a saved file that the page can load again, or a local server. Both picked choices and typed text must come back, where the page has both.",
+    "no": "Nothing is kept; or answers are kept but never put back; or only some kinds of answer come back (for example choices but not typed text); or the page takes no answers at all. Keeping only the scroll place or open sections is no. A promise in words with no code behind it is no.",
+    "shown_by": "yes",
+    "quotes": 1,
+    "ask_for": "The code line that puts saved answers back when the page opens (not only the line that saves them).",
+    "about": "page"
+  },
+  {
+    "id": "own_words_on_every_point",
+    "question": "Can the person answer every point in their own words, not only with the ready choices?",
+    "yes": "Every point that asks for an answer has a place to type an answer or a note tied to that point, or the page says in words that any point can be answered freely in the reply. It must work without first picking a ready choice that the person does not want; picking an 'other' choice to open the text place is fine.",
+    "no": "At least one point that asks for an answer offers only fixed choices with no way to write something else for it; or there is only one general comment box for the whole page and no words saying it can be used for any point; or the typed text is left out of what the page hands back; or the page gives no way to answer.",
+    "shown_by": "no",
+    "quotes": 1,
+    "ask_for": "The markup or code of one point that has only fixed choices, or the general box that stands alone. If the page gives no way to answer, quote the text of one point.",
+    "about": "page"
+  },
+  {
+    "id": "unanswered_points_named",
+    "question": "After the person has answered only some points, does the page itself make clear which points still have no answer?",
+    "yes": "The page, or the text it hands back, names or marks each point that has no answer, by code that depends on the person's answers. Examples: 'no answer yet' beside the point, a list of the points left, or an 'unanswered' line for that point in the text handed back.",
+    "no": "Only a total is shown (such as '3 of 5') with no sign of which are left; or points without an answer are silently dropped from what is handed back and are not marked on the page; or the only sign is an empty box or an unpicked choice; or the mark is fixed text that does not change after an answer; or the page takes no answers.",
+    "shown_by": "yes",
+    "quotes": 1,
+    "ask_for": "The words or code that mark or name a single point as not answered.",
+    "about": "page"
+  }
+]
