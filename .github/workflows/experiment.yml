@@ -33,7 +33,7 @@ jobs:
     name: experiment
     if: github.ref == 'refs/heads/main' && github.repository == 'aymanaboghonim/agent-groundwork'
     runs-on: ubuntu-24.04
-    timeout-minutes: 170 # 2 rounds of 16 runs, at most 50 minutes each, then the judge
+    timeout-minutes: 120 # 2 rounds of 16 runs, at most 50 minutes each, then the judge
     environment: evals # only main can read its secret
     outputs:
       saved: ${{ steps.saved.outputs.saved }}

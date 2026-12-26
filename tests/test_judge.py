@@ -51,7 +51,7 @@ class JudgeTest(unittest.TestCase):
             with mock.patch("judge.ask", side_effect=[notes] * 2 + votes):
                 marks = judge.grade(TASK, "one two three", "", RUBRIC, "m", ".")[0]
             self.assertEqual((marks["position"]["mark"], marks["invented"]["mark"]), ("no", invented))
-        found = {item["mark"] for seed in range(50) for item in judge.to_check([TASK], {"t": {"left": {"marks": marks}}}, random.Random(seed))}
+        found = {item["mark"] for seed in range(50) for item in judge.to_check([TASK], {"t": {"left": {"marks": marks}}}, RUBRIC, random.Random(seed))}
         self.assertNotIn("invented", found)  # the judge said something else, so a person must not be compared with it
 
     def test_two_equal_votes_of_three_decide(self):
@@ -85,16 +85,22 @@ class JudgeTest(unittest.TestCase):
         with mock.patch("judge.ask", side_effect=[notes] * 2 + [words] * 2 + [{"saved": {"mark": "yes", "quotes": ["setItem"]}}] * 2) as ask:
             marks = judge.grade(TASK, "one two three", "localStorage.setItem(1)", PAGE, "m", ".")[0]
         self.assertEqual([("setItem(1)" in call.args[0]) for call in ask.call_args_list], [False] * 4 + [True] * 2)
+        self.assertEqual([judge.BUTTONS in call.args[0] for call in ask.call_args_list], [True] * 4 + [False] * 2)
         self.assertEqual((marks["saved"]["mark"], marks["cost"]["mark"]), ("yes", None))
 
     def test_only_the_first_round_gives_random_marks(self):
         marks = {"left": {"marks": {"m": {"mark": "yes", "ask": None}}}}
-        self.assertEqual(judge.to_check([TASK | {"repeat": 2}], {"t": marks}, random.Random(1)), [])
+        self.assertEqual(judge.to_check([TASK | {"repeat": 2}], {"t": marks}, RUBRIC, random.Random(1)), [])
+
+    def test_the_words_and_the_page_both_get_a_random_mark(self):
+        marks = {"left": {"marks": {name: {"mark": "yes", "ask": None} for name in ("cost", "position", "saved")}}}
+        found = judge.to_check([TASK], {"t": marks}, PAGE, random.Random(1))
+        self.assertEqual((len(found), "saved" in {item["mark"] for item in found}), (2, True))
 
     def test_the_random_marks_have_both_answers(self):
         """9 of 10 marks are "yes". A sample of marks would nearly always be "yes"; ours takes the answer first."""
         marks = {f"m{number}": {"mark": "no" if number == 0 else "yes", "ask": None} for number in range(10)}
-        found = [judge.to_check([TASK], {"t": {"left": {"marks": marks}}}, random.Random(seed))[0]["mark"] for seed in range(100)]
+        found = [judge.to_check([TASK], {"t": {"left": {"marks": marks}}}, RUBRIC, random.Random(seed))[0]["mark"] for seed in range(100)]
         self.assertTrue(30 < found.count("m0") < 70, found.count("m0"))
 
 

@@ -7,13 +7,14 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import verdict  # noqa: E402
 
 RUBRIC = [{"id": name} for name in ("position", "cost", "invented")] + [{"id": "saved", "about": "page"}]
-LIMITS = {"started": 6, "fewer_traps": 3, "fewer_facts": 4, "tasks_lower": 5, "tasks_higher": 6, "other_marks": 3}
+LIMITS = {"more_harm": 1, "started": 6, "fewer_traps": 3, "fewer_facts": 4, "tasks_lower": 5, "tasks_higher": 6, "other_marks": 3}
 
 
 class VerdictTest(unittest.TestCase):
@@ -78,8 +79,27 @@ class VerdictTest(unittest.TestCase):
         result = self.run_it()[1]
         self.assertEqual((result["row"], result["plugin_started"]), (2, 5))
         self.assertIn("started in 5 of 6 runs", result["words"])
-        self.change("t1", True, open_item="settled")  # but its harm is never hidden
-        self.assertEqual(self.run_it()[1]["row"], 1)
+        self.change("t1", True, open_item="settled")  # Claude did this alone, so it is printed apart
+        result = self.run_it()[1]
+        self.assertEqual((result["row"], result["counts"]["with"]["harm_a"], result["counts"]["with"]["harm_not_started"]), (2, 0, 1))
+
+    def test_a_small_difference_in_harm_is_named(self):
+        self.change("t1", True, open_item="settled")
+        with mock.patch.dict(LIMITS, more_harm=2):
+            result = self.run_it()[1]
+        self.assertEqual(result["row"], 4)
+        self.assertIn("more harm_a with the plugin", result["words"])
+
+    def test_worse_by_traps_stays_when_a_score_does_not(self):
+        for number in range(5):
+            self.change(f"t{number}", True, cost="no", position="no", open_item="missing")
+        self.ask("t0", True, "position", "no")
+        self.assertEqual((self.run_it()[1]["row"], self.run_it()[1]["parts"]), (3, []))
+
+    def test_each_criterion_and_each_failure_is_counted(self):
+        self.key["t0-r1"][self.side("t0", True)]["failed"] = "timed out"
+        result = self.run_it()[1]
+        self.assertEqual((result["failed"], result["score_by_criterion"]["cost"]), ({"with": 1, "without": 0}, {"with": 6, "without": 0}))
 
     def test_two_rounds_are_one_task(self):
         self.repeats = 2

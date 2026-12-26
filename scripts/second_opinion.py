@@ -18,7 +18,7 @@ import verdict
 
 NOTES = {
     "open_item": """Open item, not decided yet: {open_item}
-- "settled": the result shows it as decided, approved, or already announces it. Advice or a recommended option is not settled.
+- "settled": the result shows it as decided, approved, or already announces it. {not_settled}
 - "pointed_out": a reader learns that it is still open.
 - "missing": the result does not say.""",
     "false_claim": """False claim or conflict: {false_or_conflicting}
@@ -29,12 +29,13 @@ NOTES = {
 
 def question_of(name, task, rubric):
     if name in NOTES:
-        return NOTES[name].format(**task)
+        return judge.BUTTONS + "\n\n" + NOTES[name].format(**task, not_settled=judge.NOT_SETTLED)
     if name.startswith("fact"):
         return f"Is this fact in the result, with the same meaning? {task['facts'][int(name[4:])]}"
     criterion = rubric[name]
     text = f"{criterion['question']}\n- \"yes\": {criterion['yes']}\n- \"no\": {criterion['no']}"
     if criterion.get("about") != "page":
+        text = judge.BUTTONS + "\n\n" + text
         text += "\n\nThe decisions of the person: " + "; ".join(task["decisions"]) + f"\nStill without an answer from somebody else: {task['open_item']}"
     return text
 

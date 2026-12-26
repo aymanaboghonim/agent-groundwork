@@ -72,7 +72,7 @@ for case in sorted((plugin / "evals").iterdir()):
         (run / "sealed/home/cwd").mkdir(parents=True); (run / "out").mkdir()
         if case.name.startswith("dinner") and arm == "with":
             (run / "sealed/home/cwd/page.html").write_text("<style>x</style><p>The band is still open</p>")
-        steps = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "input": {}}]}}] if arm == "with" else []
+        steps = [{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "input": {"skill": "OTHER" if "OTHERSKILL" in "EXTRA" else "demo:demo"}}]}}] if arm == "with" else []
         if "LOST" in "EXTRA":
             steps.append({"type": "assistant", "message": {"content": [
                 {"type": "tool_use", "id": "1", "name": "Write", "input": {"file_path": "/elsewhere/plan.html"}}]}})
@@ -149,6 +149,33 @@ class ExperimentTest(unittest.TestCase):
         self.assertTrue((self.out / "traces/dinner-r1-with.jsonl").is_file())
         self.assertNotIn("plugin", json.dumps(self.read("marks.json")))
 
+    def test_the_skill_of_something_else_is_not_a_start(self):
+        self.run_it(extra="OTHERSKILL")
+        self.assertFalse(any(side["skill_used"] for side in self.read("key.json")["dinner-r1"].values()))
+
+    def test_a_stop_in_round_two_keeps_round_one(self):
+        real, calls = experiment.evals.run_tool, []
+
+        def run_tool(*arguments):
+            calls.append(1)
+            if len(calls) == 3:  # the smoke test, round 1, round 2
+                raise subprocess.TimeoutExpired("claude", 1)
+            return real(*arguments)
+        with mock.patch("evals.run_tool", run_tool):
+            status, out = self.run_it()
+        self.assertEqual((status, set(self.read("key.json"))), (1, {"dinner-r1", "undo-r1"}), out)
+        self.assertIn("THE TIME LIMIT", out)
+        self.assertTrue((self.out / "traces/dinner-r1-with.jsonl").is_file())
+
+    @unittest.skipUnless(shutil.which("chromium") or shutil.which("google-chrome"), "needs a browser")
+    def test_a_real_browser_shows_text_fields_and_finds_the_script_beside_the_page(self):
+        (self.base / "app.js").write_text("document.getElementById('a').value = 'built by code'", encoding="utf-8")
+        (self.base / "p.html").write_text("<p>Hello</p><textarea id=a></textarea><script src=app.js></script>", encoding="utf-8")
+        problems = []
+        words = experiment.as_shown(self.base / "p.html", problems, "p")
+        self.assertEqual((words.split("\n"), problems), (["Hello", "built by code"], []))
+        self.assertEqual(sorted(path.name for path in self.base.glob("*.html")), ["p.html"])
+
     def test_every_task_runs_in_each_round(self):
         self.run_it()
         self.assertEqual(set(self.read("key.json")), {"dinner-r1", "dinner-r2", "undo-r1", "undo-r2"})
@@ -186,19 +213,22 @@ class ExperimentTest(unittest.TestCase):
         self.assertEqual((marks[side]["marks"]["false_claim"]["mark"], marks[side]["marks"]["false_claim"]["ask"]), (None, "no majority"))
         checks = [item for item in self.read("checks.json") if item["side"] == side]
         self.assertIn({"task": "dinner-r1", "side": side, "mark": "false_claim", "sample": False}, checks)
-        self.assertEqual(sum(item["sample"] for item in checks), 1)
+        self.assertEqual(sum(item["sample"] for item in checks), 2)
 
     def test_a_reader_never_sees_the_data_file_beside_a_page(self):
         folder = self.base / "w"
         folder.mkdir()
-        for name, text in {"page.html": "<p>shown</p>", "batch.json": '"DATA"', "notes.md": "NOTES"}.items():
+        for name, text in {"page.html": "<p>shown</p>", "batch.json": '"DATA"', "app.js": "localStorage", "notes.md": "NOTES"}.items():
             (folder / name).write_text(text, encoding="utf-8")
-        with mock.patch("experiment.as_shown", return_value="shown"):
+        with mock.patch("experiment.as_shown", return_value="shown") as shown:
             words, source = experiment.save_side(self.base / "s", "hi", sorted(folder.iterdir()), [])
         self.assertNotIn("DATA", words)
         self.assertIn("NOTES", words)
+        self.assertEqual(shown.call_args.args[0], folder / "page.html")  # where Claude left it, beside its files
         self.assertIn("<p>shown</p>", source)
         self.assertNotIn("DATA", source)
+        self.assertIn("localStorage", source)
+        self.assertNotIn("localStorage", words)
         self.assertIn("DATA", experiment.save_side(self.base / "s2", "hi", [folder / "batch.json"], [])[0])
 
     def test_a_quick_question_is_counted_by_code(self):
@@ -206,7 +236,7 @@ class ExperimentTest(unittest.TestCase):
         self.assertTrue(self.read("marks.json")["undo-r1"]["left"]["too_much"])
 
     def test_nothing_is_saved_when_claude_saw_the_notes(self):
-        status, out = self.run_it(extra="open_item")
+        status, out = self.run_it(extra="The band.")
         self.assertEqual(status, 1)
         self.assertIn("Claude saw the notes of the judge", out)
         self.assertFalse(self.out.exists())

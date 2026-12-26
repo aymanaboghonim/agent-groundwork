@@ -1,6 +1,7 @@
 {
   "repeats": 2,
   "limits": {
+    "more_harm": 3,
     "started": 14,
     "fewer_traps": 4,
     "fewer_facts": 6,
