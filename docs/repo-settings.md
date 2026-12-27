@@ -1,6 +1,6 @@
 # Repo settings as code
 
-The settings of this repo live in [`config/repo-settings.json`](../config/repo-settings.json): the description, the topics, the merge options, the security switches, and the rules that protect `main` and the tags. To change a setting, change the file in a pull request.
+The settings of this repo live in [`config/repo-settings.json`](../config/repo-settings.json): the description, the topics, the merge options, the security switches, the rules that protect `main` and the tags, and who can use the environments that hold a secret. To change a setting, change the file in a pull request.
 
 | When | What runs | Changes GitHub? |
 | :-- | :-- | :-- |
@@ -8,7 +8,7 @@ The settings of this repo live in [`config/repo-settings.json`](../config/repo-s
 | The pull request is merged | `apply` sends only what differs, then reads GitHub again to prove it | Yes |
 | Every Monday | `check` fails if someone changed a setting by hand | No |
 
-A difference found by the weekly check is reported, not undone, because a person may have had a reason. Start the workflow with `apply` to bring the file back. A ruleset that is not in the file is never deleted by the script.
+A difference found by the weekly check is reported, not undone, because a person may have had a reason. Start the workflow with `apply` to bring the file back. A ruleset that is not in the file is never deleted by the script. The environments (`repo-settings` and `evals`) are only checked: `apply` does not change them, a person does.
 
 Try it without changing anything, from the folder of the repo:
 

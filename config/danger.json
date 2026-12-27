@@ -1,5 +1,5 @@
 {
-  "about": "Commands that do harm the moment they run. deny stops them. ask stops them until a person agrees. Keep this list short: a guard that asks all the time is a guard that nobody reads.",
+  "about": "Commands that do harm the moment they run. deny stops them. ask stops them until a person agrees. whole reads all lines of a command together. tools holds the tools of MCP servers: a pattern sees the name, then the input. Keep this list short: a guard that asks all the time is a guard that nobody reads.",
   "commands": [
     {
       "id": "delete-repo", "do": "deny",
@@ -32,6 +32,12 @@
       "undo": "A new pull request can take the change back. It cannot take back a token that was stolen."
     },
     {
+      "id": "merge-graphql", "do": "ask", "whole": true,
+      "match": ["\\bgh\\s+api\\s+graphql\\b[\\s\\S]*\\b(mergePullRequest|enablePullRequestAutoMerge|mergeBranch)\\b"],
+      "risk": "Code on main runs with the settings token, and people who install from main get it at once.",
+      "undo": "A new pull request can take the change back. It cannot take back a token that was stolen."
+    },
+    {
       "id": "repo-settings", "do": "ask",
       "match": ["\\bgh\\s+secret\\s+(set|delete|remove)\\b", "\\bgh\\s+repo\\s+(edit|rename|archive)\\b", "\\bgh\\s+api\\b(?=.*((-X|--method)[= ]?(PUT|PATCH|POST|DELETE)|\\s-[fF]\\s|--input|--field))(?=.*(rulesets|environments|/secrets|actions/permissions|/keys|collaborators))"],
       "risk": "This changes who can do what in the repo, for example the rules that protect main.",
@@ -48,6 +54,32 @@
       "match": ["\\b(curl|wget)\\b[^;&]*\\|\\s*(sudo\\s+)?((ba|z|da)?sh|python3?)\\b"],
       "risk": "This runs a script from the internet that nobody has read.",
       "undo": "None. It can do anything that you can do."
+    },
+    {
+      "id": "guard-files", "do": "ask", "whole": true,
+      "match": ["\\b(sed|perl)\\b[^;&|\\n]*\\s-(\\w*i|-in-place)[^;&|\\n]*(danger\\.json|\\bguard\\.py|\\.claude/settings(\\.local)?\\.json)", "\\b(tee|cp|mv|rm|ln|truncate|patch|dd)\\s[^;&|\\n]*(danger\\.json|\\bguard\\.py|\\.claude/settings(\\.local)?\\.json)", "\\bgit\\b[^;&|\\n]*\\s(checkout|restore|reset|rm|mv)\\s[^;&|\\n]*(danger\\.json|\\bguard\\.py|\\.claude/settings(\\.local)?\\.json)", ">\\|?\\s*[^\\s;&|<>]*(danger\\.json|\\bguard\\.py|\\.claude/settings(\\.local)?\\.json)", "^(?=[\\s\\S]*(danger\\.json|\\bguard\\.py|\\.claude/settings(\\.local)?\\.json))(?=[\\s\\S]*(\\.write_text\\(|\\bwriteFile|\\bopen\\([^)\\n]*,\\s*(mode=)?[\\\"'][wax]))"],
+      "risk": "This changes a file of the guard itself. It can turn the guard off right now, before any review.",
+      "undo": "git restore <file>"
+    },
+    {
+      "id": "publish", "do": "ask",
+      "match": ["\\bgh\\s+workflow\\s+run\\b.*\\b(publish|apply)\\b", "\\bgh\\s+api\\b(?!.*mode\\]?=check\\b).*\\bworkflows/(release|repo-settings)\\.yml/dispatches\\b", "\\bgh\\s+release\\s+(create|delete)\\b"],
+      "risk": "This publishes or deletes a release, or changes the settings of the repo on GitHub.",
+      "undo": "Settings can be applied again from config/repo-settings.json. A tag here cannot be moved or deleted, so a wrong release needs a new version."
+    }
+  ],
+  "tools": [
+    {
+      "id": "merge-by-tool", "do": "ask",
+      "match": ["^mcp__\\S*(merge_pull_request|enable_pr_auto_merge)\\b"],
+      "risk": "Code on main runs with the settings token, and people who install from main get it at once.",
+      "undo": "A new pull request can take the change back. It cannot take back a token that was stolen."
+    },
+    {
+      "id": "publish-by-tool", "do": "ask",
+      "match": ["^mcp__\\S*(run_workflow|actions_run_trigger)\\b(?=[\\s\\S]*\\b(publish|apply)\\b)"],
+      "risk": "This publishes a release, or changes the settings of the repo on GitHub.",
+      "undo": "Settings can be applied again from config/repo-settings.json. A tag here cannot be moved or deleted, so a wrong release needs a new version."
     }
   ],
   "files": {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stop a dangerous command before it runs, and say why in plain words.
 
-Claude Code runs this before each command and each file change (see .claude/settings.json).
+Claude Code runs this before each command, each file change and each tool of an MCP server (see .claude/settings.json).
 The list of dangers is in config/danger.json. It reads the text of a command, so it stops
 mistakes, not a person who wants to get around it. The rules on GitHub are the real wall.
 """
@@ -24,10 +24,15 @@ def decide(event, danger, root=ROOT):
     if event.get("tool_name") == "Bash":
         command = re.sub(r"\\\n", " ", given.get("command", ""))
         found = [rule for rule in danger["commands"]
-                 if any(re.search(pattern, line) for pattern in rule["match"] for line in command.splitlines())]
+                 if any(re.search(pattern, text) for pattern in rule["match"]
+                        for text in ([command] if rule.get("whole") else command.splitlines()))]
         for rule in sorted(found, key=lambda rule: rule["do"] != "deny"):
             return rule["do"], explain(rule["risk"], rule["undo"])
         return None
+    if str(event.get("tool_name")).startswith("mcp__"):
+        call = f"{event['tool_name']} {json.dumps(given)}"
+        rule = next((rule for rule in danger["tools"] if any(re.search(pattern, call) for pattern in rule["match"])), None)
+        return rule and (rule["do"], explain(rule["risk"], rule["undo"]))
     path = given.get("file_path") or given.get("notebook_path")
     if path:
         full = Path(event.get("cwd") or root, path).resolve()
