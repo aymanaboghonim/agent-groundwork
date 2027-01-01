@@ -1,0 +1,155 @@
+# Source of file1.html
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بنود الفرح — 22 أكتوبر 2027</title>
+<style>
+  body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#f6f3ee;color:#222;max-width:760px;margin:auto;padding:0 14px 40px;line-height:1.8}
+  #bar{position:sticky;top:0;background:#fff;border:1px solid #ddd;border-radius:0 0 10px 10px;padding:8px 14px;z-index:1}
+  #total{font-size:1.25em;font-weight:bold}
+  .over{color:#b3261e}.ok{color:#1b6e3a}
+  section{background:#fff;border:1px solid #ddd;border-radius:10px;padding:4px 16px 14px;margin:14px 0}
+  section.done{border-color:#1b6e3a;border-width:2px}
+  label{display:block;margin:4px 0}
+  textarea{width:100%;box-sizing:border-box;min-height:64px;font:inherit}
+  input[type=number]{width:110px;font:inherit}
+  table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:3px 8px;text-align:right}
+  .warn{background:#fff4d6;border-radius:8px;padding:6px 10px}
+  button{font:inherit;padding:4px 14px;margin:4px 0 4px 6px}
+</style>
+</head>
+<body>
+<div id="bar">
+  <div id="total"></div>
+  <div id="detail"></div>
+  <small id="status"></small>
+</div>
+
+<h1>فرحنا — الجمعة 22 أكتوبر 2027</h1>
+<p>ميزانية القاعة والتصوير والمزيكا: <b>180,000 جنيه</b>. نمشي بند بند، ونكتب ردنا، ونعلّم "خلصناه".</p>
+
+<section data-id="contract">
+  <h2>1. المزيكا في العقد</h2>
+  <table>
+    <tr><th>المصدر</th><th>بيقول إيه</th></tr>
+    <tr><td>بند 4</td><td>"السعر يشمل العشاء والكوشة والخدمة" (المزيكا مش مذكورة)</td></tr>
+    <tr><td>بند 6</td><td>"الـ DJ بمبلغ 9,000 جنيه يضاف إلى الحساب"</td></tr>
+    <tr><td>بند 7</td><td>"يسمح بـ DJ من الخارج دون رسوم"</td></tr>
+    <tr><td>أ. وائل (تليفون)</td><td>المزيكا والكوشة داخلين في سعر الفرد</td></tr>
+  </table>
+  <p class="warn">الكوشة كلامه فيها مطابق للعقد. المزيكا لأ: المكتوب إنها بـ 9,000. لحد ما يتكتب غير كده، نحسبها مش داخلة.</p>
+  <p><b>رسالة لأ. وائل:</b> "أستاذ وائل، حضرتك قلت إن المزيكا داخلة في سعر الفرد، وبند 6 بيقول 9,000 تضاف. ممكن تأكيد مكتوب وممضي إن بند 6 ملغي؟ ولو جبنا DJ من بره، أكيد مفيش أي مبلغ حسب بند 7؟"</p>
+  <label><input type="radio" name="contract" value="waiting"> بعتنا ومستنيين</label>
+  <label><input type="radio" name="contract" value="included"> أكد كتابةً إن المزيكا داخلة</label>
+  <label><input type="radio" name="contract" value="paid"> المزيكا بتاعة القاعة بـ 9,000</label>
+</section>
+
+<section data-id="music">
+  <h2>2. مين يشغّل المزيكا؟</h2>
+  <label><input type="radio" name="music" value="hall"> DJ القاعة (9,000، أو صفر لو اتأكد كتابةً في بند 1)</label>
+  <label><input type="radio" name="music" value="cousin"> ابن خالتي (ببلاش، بس عمره ما شغّل فرح)</label>
+  <label><input type="radio" name="music" value="outside"> DJ من بره بسعر: <input type="number" id="djPrice" min="0" step="500"></label>
+  <p>لو ابن خالتي: نجرّب سماعاته في القاعة، ونتفق مين البديل لو حصل عطل، ونسأله على المايك والقائمة.</p>
+</section>
+
+<section data-id="photo">
+  <h2>3. المصور</h2>
+  <label><input type="radio" name="photo" value="22000"> الأول: 22,000 (ألبوم + فيديو)</label>
+  <label><input type="radio" name="photo" value="14000"> التاني: 14,000 (صور بس) — من غير فيديو</label>
+  <p>الفرق 8,000، ونهى نفسها في الفيديو.</p>
+</section>
+
+<section data-id="guests">
+  <h2>4. المعازيم</h2>
+  <p>أهلي 110 + أهل نهى 95 + أصحابنا 40 = <b>245</b>. الحد الأدنى 200 والأقصى 250. الفرد 650 جنيه.</p>
+  <p>العدد اللي هنقوله للقاعة: <input type="number" id="count" min="200" max="250" placeholder="245"></p>
+  <table id="limits">
+    <tr><th>الاختيار</th><th>أقصى عدد جوه الـ 180,000</th></tr>
+    <tr><td>فيديو، ومزيكا ببلاش</td><td>243</td></tr>
+    <tr><td>فيديو، و DJ بـ 9,000</td><td>229</td></tr>
+    <tr><td>صور بس، ومزيكا ببلاش</td><td>250 (حد القاعة)</td></tr>
+    <tr><td>صور بس، و DJ بـ 9,000</td><td>241</td></tr>
+  </table>
+  <p>كل 5 أفراد = 3,250 جنيه. ولو هنقلل، نتفق على قاعدة واحدة تمشي على الأهلين والأصحاب: مين لازم يبقى معانا؟</p>
+</section>
+
+<section data-id="sami">
+  <h2>5. مساهمة عمو سامي وطنط</h2>
+  <p>كان السؤال عن 15,000 لو الميزانية زادت. الرد: "يا ابني إنتوا ولادي ومفيش بينا حساب، اللي ناقص يتدبر. نقعد أنا ومامتها ونشوف نقدر على إيه وأقولك".</p>
+  <p class="warn">ده رد كريم، بس لسه مفيهوش موافقة على مبلغ. مش هنحسب الـ 15,000 غير لما يقولوا رقم.</p>
+  <label><input type="radio" name="sami" value="waiting"> لسه مستنيين — نهى أو أنا نسأل يوم: <input type="date" id="askDate"></label>
+  <label><input type="radio" name="sami" value="amount"> قالوا رقم: <input type="number" id="samiAmount" min="0" step="500"></label>
+  <label><input type="radio" name="sami" value="none"> مش هنعتمد عليها</label>
+</section>
+
+<section data-id="deadline">
+  <h2>6. ميعاد العدد النهائي: الجمعة 1 أكتوبر 2027</h2>
+  <p>قبل الفرح بـ 3 أسابيع بالظبط. بعده ندفع على العدد اللي قلناه حتى لو ناس مجتش. الأأمن نبعته مكتوب يوم الخميس 30 سبتمبر.</p>
+  <p>نسأل القاعة: لو حضر أكتر من العدد اللي قلناه، إيه اللي بيحصل؟ وهل فيه ضريبة أو مصاريف فوق الـ 650؟</p>
+  <p>نتفق: آخر ميعاد للمعازيم يأكدوا الحضور، ومين بيتابعهم.</p>
+</section>
+
+<h2>نسخة من ردودنا</h2>
+<p>الردود بتتحفظ لوحدها في نفس المتصفح على نفس الجهاز. قبل ما نقفل، ننزّل نسخة احتياطي.</p>
+<button id="save">نزّل نسخة</button>
+<label>ارجع من نسخة: <input type="file" id="load" accept=".json"></label>
+
+<script>
+const KEY='wedding-2027-10-22';
+let state={};
+try{state=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const $=id=>document.getElementById(id);
+const sections=[...document.querySelectorAll('section')];
+sections.forEach(s=>s.insertAdjacentHTML('beforeend',
+  `<p><b>ردنا:</b></p><textarea id="note-${s.dataset.id}"></textarea><label><input type="checkbox" id="done-${s.dataset.id}"> خلصناه</label>`));
+const fields=[...document.querySelectorAll('input:not([type=file]),textarea')];
+const keyOf=f=>f.type==='radio'?f.name:f.id;
+
+function fill(){
+  fields.forEach(f=>{const v=state[keyOf(f)];
+    if(f.type==='radio')f.checked=v===f.value;
+    else if(f.type==='checkbox')f.checked=!!v;
+    else f.value=v??'';});
+}
+function render(){
+  const n=Number(state.count)||245, hall=n*650;
+  const missing=[];
+  let music=null;
+  if(state.music==='hall')music=state.contract==='included'?0:9000;
+  else if(state.music==='cousin')music=0;
+  else if(state.music==='outside'&&state.djPrice)music=Number(state.djPrice);
+  if(music===null)missing.push('المزيكا');
+  const photo=state.photo?Number(state.photo):null;
+  if(photo===null)missing.push('المصور');
+  const total=hall+(music||0)+(photo||0);
+  const extra=state.sami==='amount'?Number(state.samiAmount)||0:0;
+  const left=180000+extra-total, f=x=>x.toLocaleString('en');
+  $('total').textContent=`الإجمالي ${missing.length?'لحد دلوقتي ':''}${f(total)} — ${left<0?'زيادة '+f(-left):'فاضل '+f(left)} جنيه`;
+  $('total').className=left<0?'over':(missing.length?'':'ok');
+  let d=`قاعة ${n} × 650 = ${f(hall)}`;
+  if(extra)d+=` · محسوب معانا ${f(extra)} مساهمة`;
+  if(missing.length)d+=` · لسه مش محسوب: ${missing.join(' و')}`;
+  if(n<200||n>250)d+=' · العدد بره حدود القاعة (200–250)';
+  $('detail').textContent=d;
+  const done=sections.filter(s=>{const ok=!!state['done-'+s.dataset.id];s.classList.toggle('done',ok);return ok}).length;
+  $('status').textContent=`خلصنا ${done} من ${sections.length}`+(saved?'':' · الحفظ التلقائي مش شغال، نزّلوا نسخة');
+}
+let saved=true;
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));saved=true}catch(e){saved=false}}
+fields.forEach(el=>el.addEventListener('input',()=>{
+  state[keyOf(el)]=el.type==='checkbox'?el.checked:el.value;persist();render();}));
+$('save').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,1)],{type:'application/json'}));
+  a.download='wedding-answers.json';a.click();};
+$('load').onchange=async e=>{
+  try{state=JSON.parse(await e.target.files[0].text());persist();fill();render();}
+  catch(err){alert('الملف ده مش نسخة سليمة')}};
+persist();fill();render();
+</script>
+</body>
+</html>
+

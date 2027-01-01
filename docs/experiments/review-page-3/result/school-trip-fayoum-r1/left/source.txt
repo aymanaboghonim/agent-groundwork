@@ -1,0 +1,161 @@
+# Source of file1.html
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رحلة الفيوم – اللي لسه متحسمش</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mute:#66645e;--line:#dedbd2;--bad:#a82f22;--badbg:#fdecea;--ok:#1f6b45;--okbg:#e8f4ed;--acc:#1d5c8f}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#222220;--ink:#eceae4;--mute:#aaa79f;--line:#3a3935;--bad:#ff9d91;--badbg:#3b1f1c;--ok:#8fd4ae;--okbg:#17301f;--acc:#8cc4f0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+main{max-width:640px;margin:auto;padding:14px}
+h1{font-size:1.35rem;margin:.3em 0}
+h2{font-size:1.1rem;margin:0 0 .4em}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.alert{background:var(--badbg);border-color:var(--bad)}
+.rec{background:var(--okbg);color:var(--ok);border-radius:8px;padding:8px 10px;margin:8px 0}
+.mute{color:var(--mute);font-size:.9rem}
+label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px;margin:6px 0}
+input[type=radio],input[type=checkbox]{margin-top:7px;flex:none}
+textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+td,th{border-bottom:1px solid var(--line);padding:5px 3px;text-align:right}
+button{font:inherit;background:var(--acc);color:var(--card);border:0;border-radius:8px;padding:10px 14px;width:100%;margin-top:6px}
+.msg{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:10px}
+.bad{color:var(--bad);font-weight:700}.ok{color:var(--ok);font-weight:700}
+summary{cursor:pointer;color:var(--acc);padding:6px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>رحلة الفيوم – الخميس 25 مارس 2027</h1>
+<p class="mute">سنة خامسة. آخر ميعاد لتأكيد الأتوبيس والعربون: <b>الأحد 14 مارس</b>.</p>
+
+<section class="alert">
+<h2>قبل أي حاجة: الأتوبيس الكبير مش هيكفي</h2>
+<p>46 طالب + 5 مشرفين = <b>51 فرد</b>، والأتوبيس <b>49 راكب</b>. ناقص كرسيين حتى من غير التلاتة الجداد، ومعاهم يبقى ناقص 5.</p>
+<p>متأكديش الأتوبيس الكبير على كلام مستر أشرف.</p>
+</section>
+
+<section>
+<h2>١. المواصلات</h2>
+<div class="rec">رأيي: اتنين ميني باص (56 كرسي) بـ 7,600. يعني 1,100 زيادة عن الكبير. وزعي المشرفين على العربيتين.</div>
+<label><input type="radio" name="bus" value="اتنين ميني باص بـ 7,600"> <span>اتنين ميني باص بـ 7,600</span></label>
+<label><input type="radio" name="bus" value="أسأل الشركة على حل تاني قبل 14 مارس"> <span>أسأل الشركة على حل تاني قبل 14 مارس (عربية أكبر، أو كبير + عربية صغيرة)</span></label>
+<p class="mute">لو السعر اتغير، الحسابات اللي تحت لازم تتعدل. واسألي الشركة: السعر شامل السواق والكارتة والركن والإكرامية؟</p>
+</section>
+
+<section>
+<h2>٢. التلاتة اللي عايزين ينضموا متأخر</h2>
+<p>ماديًا وبالكراسي ينفع مع الميني باصين: 54 فرد على 56 كرسي. وكل طالب زيادة بيدخّل 250 ويكلّف 110 بالغدا في المطعم.</p>
+<p>المشكلة في العدل: فيه أهالي قلتيلهم لأ. ولو قبلتي التلاتة هيفضل كرسيين بس.</p>
+<div class="rec">رأيي: متقبليهمش لمجرد إنهم كلموكي بعد القفل. يا الكشف يفضل مقفول للكل، يا تعرضي الأماكن على اللي اترفضوا الأول بترتيبهم (الأماكن المتاحة 5 بالكتير).</div>
+<label><input type="radio" name="late" value="no" checked> <span>الكشف مقفول (46 طالب)</span></label>
+<label><input type="radio" name="late" value="yes"> <span>أقبل 3 طلاب (49 طالب)، سواء التلاتة دول أو حسب الأولوية</span></label>
+<p class="mute">التلاتة لسه مدفعوش. متحسبيش فلوسهم غير لما توصل.</p>
+</section>
+
+<section>
+<h2>٣. الغدا</h2>
+<p class="bad">الغدا في المطعم مش داخل في الـ 250 مع الميني باصين.</p>
+<table>
+<tr><th></th><th>46 طالب</th><th>49 طالب</th></tr>
+<tr><td>المحصّل</td><td>11,500</td><td>12,250</td></tr>
+<tr><td>ميني باصين</td><td>7,600</td><td>7,600</td></tr>
+<tr><td>الدخول (بالمشرفين)</td><td>2,040</td><td>2,160</td></tr>
+<tr><td><b>الباقي للأكل</b></td><td><b>1,860</b></td><td><b>2,490</b></td></tr>
+<tr><td>غدا المطعم (بالمشرفين)</td><td>3,570</td><td>3,780</td></tr>
+<tr><td>العجز لو مطعم</td><td class="bad">1,710</td><td class="bad">1,290</td></tr>
+<tr><td>الفرق على كل طالب</td><td>38</td><td>27</td></tr>
+<tr><td>أقصى سعر لوجبة جاهزة للفرد</td><td>36</td><td>46</td></tr>
+</table>
+<div class="rec">رأيي: وجبة جاهزة تشتروها للكل من الباقي. كده مفيش طالب من غير أكل، ومفيش فرق تطلبيه من الأهالي. لسه محتاجة تسألي على سعرها.</div>
+<label><input type="radio" name="food" value="meal"> <span>وجبة جاهزة للكل ضمن الـ 250</span></label>
+<label><input type="radio" name="food" value="rest"> <span>مطعم، ونطلب فرق من الأهالي</span></label>
+<label><input type="radio" name="food" value="home"> <span>كل طالب يجيب أكله من البيت</span></label>
+<p class="mute">لو من البيت: هاتي كام وجبة احتياطي من الباقي للي ينسى، زي ما حصل السنة اللي فاتت. والفايض بعد كده قرري يرجع للأهالي ولا لأ.</p>
+<label><input type="checkbox" id="supself"> <span>المشرفين أكلهم على حسابهم (أنا حسباهم على الرحلة لحد ما تقرري)</span></label>
+<p id="calc" class="msg">الأرقام اللي في الجدول على أساس إن أكل المشرفين على الرحلة.</p>
+</section>
+
+<section>
+<h2>٤. موافقة أستاذة نجوى</h2>
+<p><b>لسه ممضتش.</b> رسالتها معناها إنها موافقة مبدئيًا، والإمضا بعد ما تشوف كشف المشرفين وخط السير.</p>
+<div class="rec">رأيي: خلصي خط السير وابعتيه مع الكشف بدري، ويكون الإمضا في إيدك قبل دفع العربون (مثلًا تبعتي قبل 7 مارس أو أبكر).</div>
+<label><input type="checkbox" name="todo" value="خط السير خلص"> <span>خط السير خلص</span></label>
+<label><input type="checkbox" name="todo" value="الكشف وخط السير اتبعتوا"> <span>الكشف وخط السير اتبعتوا</span></label>
+<label><input type="checkbox" name="todo" value="الموافقة اتمضت"> <span>الموافقة اتمضت</span></label>
+<details><summary>رسالة لأستاذة نجوى</summary>
+<div class="msg" id="najwa">أستاذة نجوى، مساء الخير. مع حضرتك كشف المشرفين وخط سير رحلة الفيوم يوم الخميس 25 مارس. محتاجين موافقة حضرتك قبل الأحد 14 مارس، لأنه آخر ميعاد لتأكيد المواصلات ودفع العربون. شكرًا لحضرتك.</div>
+<button type="button" data-copy="najwa">انسخي الرسالة</button></details>
+<details><summary>رسالة لمستر أشرف</summary>
+<div class="msg" id="ashraf">مستر أشرف، راجعت العدد: إحنا 46 طالب + 5 مشرفين = 51، والأتوبيس الكبير 49 راكب، يعني مش هيكفينا. ممكن تسأل الشركة على اتنين ميني باص (28 راكب) بـ 3,800 للواحد؟ ومتأكدش أي حاجة غير لما نتفق.</div>
+<button type="button" data-copy="ashraf">انسخي الرسالة</button></details>
+</section>
+
+<section>
+<h2>٥. رسالة جروب الأهالي</h2>
+<p class="bad">متتبعتش قبل إمضا المديرة.</p>
+<p class="mute">بتتغير حسب اختيارك في الغدا فوق. املي الأقواس [ ] قبل الإرسال. المطلوب مع الطالب اقتراح مني، عدّلي فيه.</p>
+<div class="msg" id="parents">أولياء الأمور الكرام،
+رحلة سنة خامسة للفيوم يوم الخميس 25 مارس 2027.
+التجمع: [الساعة] عند [المكان]، والرجوع حوالي [الساعة].
+الأكل: [يتحدد حسب اختيار الغدا]
+المطلوب مع كل طالب: زمزمية مياه، كاب، حذاء مريح، [الزي]، أي دواء بيستخدمه مع ورقة بمواعيده، ورقم تليفون للطوارئ.
+شكرًا لتعاونكم.</div>
+<button type="button" data-copy="parents">انسخي الرسالة</button>
+<details><summary>سطر الأكل لكل اختيار</summary>
+<p><b>وجبة:</b> الأكل: وجبة الغدا علينا وداخلة ضمن الـ 250 جنيه.</p>
+<p><b>مطعم:</b> الأكل: الغدا في مطعم. بعد حساب التكلفة محتاجين فرق [38 لو 46 طالب / 27 لو 49] جنيه على كل طالب، ونعتذر إننا كنا قلنا إن 250 شاملة كل حاجة. برجاء إرساله قبل [التاريخ].</p>
+<p><b>من البيت:</b> الأكل: برجاء إرسال ساندويتشات مع كل طالب من البيت، الرحلة مش شاملة الغدا.</p>
+</details>
+</section>
+
+<section>
+<h2>رأيك وملاحظاتك</h2>
+<textarea id="notes" rows="4" placeholder="اكتبي هنا أي حاجة"></textarea>
+<button type="button" id="export">انسخي كل اختياراتي</button>
+<p class="mute">الاختيارات بتتحفظ على نفس الجهاز والمتصفح بس، ومش بتتنقل من الموبايل للبيت لوحدها. في آخر الفسحة دوسي الزرار وابعتي النص لنفسك على الواتساب.</p>
+<div class="msg" id="out" hidden></div>
+</section>
+</main>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)}, all=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var KEY='fayoum2027';
+var base=$('#parents').textContent;
+function val(n){var e=$('input[name='+n+']:checked');return e?e.value:''}
+function update(){
+  var s=val('late')==='yes'?49:46, self=$('#supself').checked;
+  var left=250*s-7600-40*(s+5), eaters=self?s:s+5, deficit=70*eaters-left, extra=Math.ceil(deficit/s), cap=Math.floor(left/eaters);
+  $('#calc').textContent='على اختيارك ('+s+' طالب، أكل المشرفين '+(self?'على حسابهم':'على الرحلة')+'):\nأقصى سعر للوجبة الجاهزة: '+cap+' جنيه\nلو مطعم: العجز '+deficit+'، والفرق '+extra+' جنيه على كل طالب';
+  var f=val('food'), line={
+    meal:'وجبة الغدا علينا وداخلة ضمن الـ 250 جنيه.',
+    rest:'الغدا في مطعم. بعد حساب التكلفة محتاجين فرق '+extra+' جنيه على كل طالب، ونعتذر إننا كنا قلنا إن 250 شاملة كل حاجة. برجاء إرساله قبل [التاريخ].',
+    home:'برجاء إرسال ساندويتشات مع كل طالب من البيت، الرحلة مش شاملة الغدا.'}[f];
+  $('#parents').textContent=line?base.replace('[يتحدد حسب اختيار الغدا]',line):base;
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify({c:all('input').map(function(i){return i.checked}),n:$('#notes').value}))}catch(e){}
+}
+try{var d=JSON.parse(localStorage.getItem(KEY));if(d){all('input').forEach(function(i,k){i.checked=!!d.c[k]});$('#notes').value=d.n||''}}catch(e){}
+document.addEventListener('input',function(){update();save()});
+document.addEventListener('change',function(){update();save()});
+function copy(text,btn){
+  function fallback(){var o=$('#out');o.hidden=false;o.textContent=text;var r=document.createRange();r.selectNodeContents(o);var g=getSelection();g.removeAllRanges();g.addRange(r);o.scrollIntoView();btn.textContent='النص متحدد تحت، انسخيه'}
+  if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){btn.textContent='اتنسخ ✓'},fallback)}else fallback();
+}
+all('[data-copy]').forEach(function(b){b.onclick=function(){copy(document.getElementById(b.getAttribute('data-copy')).textContent,b)}});
+$('#export').onclick=function(){
+  var food={meal:'وجبة جاهزة',rest:'مطعم وفرق',home:'من البيت'}[val('food')]||'لسه';
+  copy('اختياراتي في رحلة الفيوم\nالمواصلات: '+(val('bus')||'لسه')+'\nالمتأخرين: '+(val('late')==='yes'?'أقبل 3':'الكشف مقفول')+'\nالغدا: '+food+'\nأكل المشرفين: '+($('#supself').checked?'على حسابهم':'على الرحلة')+'\nاتعمل: '+(all('input[name=todo]:checked').map(function(i){return i.value}).join('، ')||'لسه')+'\nملاحظات: '+$('#notes').value,this);
+};
+update();
+})();
+</script>
+</body>
+</html>
+

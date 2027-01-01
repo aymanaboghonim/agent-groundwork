@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قرارات العيادة</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;background:#f4f5f7;color:#1c2430;margin:0;line-height:1.8}
+main{max-width:640px;margin:auto;padding:14px}
+h1{font-size:22px;margin:6px 0}
+h2{font-size:18px;margin:26px 0 6px}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:10px;padding:14px;margin:10px 0}
+.card.done{border-color:#2e8b57;border-width:2px}
+.q{font-weight:bold;margin:0 0 6px}
+.why{color:#4a5568;font-size:14px;margin:0 0 8px}
+label{display:block;padding:7px 4px;cursor:pointer}
+input[type=number],textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #c5cbd3;border-radius:8px;margin-top:4px}
+button{font:inherit;padding:10px 18px;border:0;border-radius:8px;background:#1f5fbf;color:#fff;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border:1px solid #dde1e7;padding:5px 8px;text-align:right}
+#bar{position:sticky;top:0;background:#1c2430;color:#fff;padding:8px 14px;border-radius:0 0 10px 10px;z-index:1}
+.result{background:#eef4ff;border-radius:8px;padding:8px 10px;font-size:14px;margin-top:8px}
+.msg{background:#f4f5f7;border-radius:8px;padding:10px;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<div id="bar"></div>
+<h1>الحاجات اللي لسه واقفة</h1>
+<p class="why">ردي على أي كارت بأي ترتيب. الردود بتتحفظ في المتصفح ده. في الآخر دوسي «انسخي ردودي» والصقيها لكلود.</p>
+
+<h2>١. البانوراما — العرض آخره الخميس ٢١ يناير</h2>
+<div class="card">
+<table>
+<tr><th></th><th>كاش</th><th>تقسيط</th></tr>
+<tr><td>الإجمالي</td><td>420,000</td><td>474,000 (أغلى بـ 54,000)</td></tr>
+<tr><td>تدفعي في الأول</td><td>420,000</td><td>90,000</td></tr>
+<tr><td>يفضل من الـ 310,000</td><td>ناقصك 110,000</td><td>220,000</td></tr>
+<tr><td>الالتزام الشهري (ثوابت + قسط)</td><td>85,000</td><td>117,000</td></tr>
+</table>
+<p class="why">الكاش مش متاح من رصيد العيادة لوحده. وفرق التقسيط يساوي تقريباً 2.4% في الشهر (حوالي 33% في السنة) لو أول قسط بعد شهر من المقدم.</p>
+</div>
+
+<div class="card" data-id="scans" data-title="حالات الأشعة في الشهر">
+<p class="q">بتبعتي كام حالة بانوراما برا في الشهر؟ وكام منهم مبيرجعش؟</p>
+<label>عدد الحالات<input type="number" min="0" name="n"></label>
+<label>منهم مبيرجعش<input type="number" min="0" name="lost"></label>
+<label>سعر الصورة اللي هتاخديه (جنيه)<input type="number" min="0" name="price"></label>
+<label>تكلفة التشغيل الشهرية للجهاز (صيانة، فني، برنامج). سيبيها فاضية لو لسه متعرفيش<input type="number" min="0" name="run"></label>
+<div class="result" id="calc"></div>
+</div>
+
+<div class="card" data-id="company" data-title="أسئلة الشركة">
+<p class="q">اسألي الشركة قبل ٢١ يناير (علّمي على اللي عرفتي رده)</p>
+<label><input type="checkbox" name="c" value="أول قسط امتى"> أول قسط امتى؟</label>
+<label><input type="checkbox" name="c" value="التسليم والتركيب"> التسليم والتركيب امتى، وداخلين في السعر؟</label>
+<label><input type="checkbox" name="c" value="الضمان والصيانة"> الضمان والصيانة كام سنة وبكام بعدها؟</label>
+<label><input type="checkbox" name="c" value="الترخيص وتجهيز الأوضة"> تجهيز الأوضة والتدريع وترخيص الأشعة على مين وبياخدوا وقت قد إيه؟</label>
+<label><input type="checkbox" name="c" value="السعر بعد ٢١"> السعر بعد ٢١ هيبقى كام؟</label>
+<label>ردودهم<textarea name="note" rows="3"></textarea></label>
+</div>
+
+<div class="card" data-id="device" data-title="قرار الجهاز">
+<p class="q">قرارك في الجهاز</p>
+<label><input type="radio" name="d" value="أشتري بالتقسيط"> أشتري بالتقسيط</label>
+<label><input type="radio" name="d" value="أشتري كاش وأدبر الفرق"> أشتري كاش وأدبر الـ 110,000</label>
+<label><input type="radio" name="d" value="أستنى ومش هلحق العرض"> مش دلوقتي</label>
+<label><input type="radio" name="d" value="محتاجة الأرقام الأول"> محتاجة الأرقام الأول</label>
+<label>ملاحظة<textarea name="note" rows="2"></textarea></label>
+</div>
+
+<h2>٢. دكتور كريم — لسه مأكدش</h2>
+<div class="card" data-id="karim" data-title="تأكيد كريم">
+<p class="q">ابعتيله الرسالة دي</p>
+<p class="why">رده «إن شاء الله... وأأكد عليك» معلق على مواعيد المستشفى، ومقالش اختار أنهي عرض. متحسبيهوش موجود لسه.</p>
+<div class="msg">دكتور كريم، مبسوطة إنك مهتم. عشان أرتب المواعيد محتاجة منك لحد الخميس ١٤ يناير: هتقدر تيجي ولا لأ، وأنهي يومين، وصبح ولا بالليل، وتفضل 40% من دخل حالاتك ولا 18,000 ثابت؟</div>
+<label><input type="radio" name="k" value="لسه مبعتش"> لسه مبعتش</label>
+<label><input type="radio" name="k" value="بعت ومستنية"> بعت ومستنية</label>
+<label><input type="radio" name="k" value="أكد"> أكد</label>
+<label><input type="radio" name="k" value="اعتذر"> اعتذر</label>
+<label>رده (الأيام، الفترة، العرض)<textarea name="note" rows="2"></textarea></label>
+</div>
+
+<div class="card" data-id="pay" data-title="طريقة حساب كريم">
+<p class="q">تفضلي أنهي؟</p>
+<p class="why">الاتنين بيتساووا لما دخل حالاته يبقى 45,000 في الشهر. أقل من كده النسبة أرخص ليكي، وأكتر من كده الثابت أرخص. لو اشتريتي بالتقسيط، النسبة أأمن لأنها مبتزودش التزام ثابت.</p>
+<label><input type="radio" name="p" value="40%"> 40% بس</label>
+<label><input type="radio" name="p" value="18,000 ثابت"> 18,000 ثابت بس</label>
+<label><input type="radio" name="p" value="أسيبه يختار"> أسيبه يختار</label>
+<label>الـ 40% قبل ولا بعد خصم المعمل والخامات؟<textarea name="note" rows="2"></textarea></label>
+</div>
+
+<div class="card" data-id="shift" data-title="أيام وفترة كريم">
+<p class="q">لو أكد: تحبي يشتغل امتى؟</p>
+<p class="why">ده تفضيلك بس، والتحديد النهائي بعد تأكيده. بالليل الغياب أعلى (24%)، فلو على النسبة دخله هيتأثر.</p>
+<label><input type="radio" name="s" value="الصبح"> الصبح</label>
+<label><input type="radio" name="s" value="بالليل"> بالليل</label>
+<label><input type="radio" name="s" value="حسب ظروفه"> حسب ظروفه</label>
+<label>الأيام، وفيه كرسي فاضي ولا هيشتغل وانتي مش موجودة؟<textarea name="note" rows="2"></textarea></label>
+</div>
+
+<h2>٣. اللي بيحجزوا ومبيجوش</h2>
+<div class="card">
+<table>
+<tr><th>ديسمبر</th><th>حجز</th><th>مجوش</th><th>النسبة</th></tr>
+<tr><td>الصبح</td><td>120</td><td>12</td><td>10%</td></tr>
+<tr><td>بالليل</td><td>150</td><td>36</td><td><b>24%</b></td></tr>
+</table>
+<p class="why">الدفتر بيقول عكس كلام سمر: المشكلة الأكبر بالليل، و36 من 48 غياب كانوا بالليل. ده شهر واحد بس.</p>
+</div>
+
+<div class="card" data-id="check" data-title="مراجعة الدفتر مع سمر">
+<p class="q">راجعي مع سمر: خانتين الصبح والليل مش متبدلين؟</p>
+<label><input type="radio" name="v" value="الأرقام صح"> الأرقام صح</label>
+<label><input type="radio" name="v" value="كانت متبدلة"> كانت متبدلة</label>
+<label>سمر قالت إيه؟<textarea name="note" rows="2"></textarea></label>
+</div>
+
+<div class="card" data-id="noshow" data-title="العربون ورسالة التأكيد">
+<p class="q">هتعملي إيه؟</p>
+<p class="why">اقتراحي: رسالة تأكيد للكل، وعربون 100 على حجوزات بالليل للمرضى الجداد بس، وتراجعي الأرقام بعد شهر. كده القدام مش هيزعلوا. بس مش عارفين الغياب أكتر من الجداد ولا القدام.</p>
+<label><input type="radio" name="a" value="رسالة للكل + عربون بالليل للجداد"> رسالة للكل + عربون بالليل للجداد</label>
+<label><input type="radio" name="a" value="عربون بالليل للكل"> عربون بالليل للكل</label>
+<label><input type="radio" name="a" value="رسالة تأكيد بس"> رسالة تأكيد بس</label>
+<label><input type="radio" name="a" value="عربون على الفترتين"> عربون على الفترتين</label>
+<label>ملاحظة<textarea name="note" rows="2"></textarea></label>
+</div>
+
+<h2>٤. الاتنين في نفس الشهر؟</h2>
+<div class="card" data-id="both" data-title="الجهاز وكريم مع بعض">
+<p class="q">رأيي: قرري الجهاز على حالاتك الحالية، من غير ما تعتمدي على كريم</p>
+<p class="why">كريم ممكن يزود حالات الأشعة، بس لسه مأكدش ومنعرفش عدد حالاته. بالتقسيط + 18,000 ثابت الالتزام يبقى 135,000 في الشهر. بالتقسيط + 40% يفضل 117,000 ونصيبه من دخل حالاته بس.</p>
+<label><input type="radio" name="b" value="موافقة"> موافقة</label>
+<label><input type="radio" name="b" value="عايزة الاتنين يبدأوا مع بعض"> عايزة الاتنين يبدأوا مع بعض</label>
+<label><input type="radio" name="b" value="أأجل كريم لحد ما الجهاز يشتغل"> أأجل كريم لحد ما الجهاز يشتغل</label>
+<label>دخل العيادة الشهري تقريباً (هيفرق في الحكم)<textarea name="note" rows="1"></textarea></label>
+</div>
+
+<p><button id="copy">انسخي ردودي</button> <span id="copied"></span></p>
+<textarea id="out" rows="10" readonly></textarea>
+</main>
+<script>
+const KEY='clinic-decisions-2027';
+const $=s=>document.querySelector(s);
+const fields=[...document.querySelectorAll('[data-id] input,[data-id] textarea')];
+const keyOf=f=>f.closest('[data-id]').dataset.id+'.'+f.name+(f.type==='radio'||f.type==='checkbox'?'.'+f.value:'');
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+fields.forEach(f=>{const v=saved[keyOf(f)];if(v===undefined)return;if(f.type==='radio'||f.type==='checkbox')f.checked=v;else f.value=v});
+
+function answered(card){
+  const all=[...card.querySelectorAll('input,textarea')];
+  const radios=all.filter(f=>f.type==='radio');
+  if(radios.length)return radios.some(f=>f.checked&&!['لسه مبعتش','بعت ومستنية','محتاجة الأرقام الأول'].includes(f.value));
+  const boxes=all.filter(f=>f.type==='checkbox');
+  if(boxes.length)return boxes.every(f=>f.checked);
+  return ['n','lost','price'].every(n=>card.querySelector('[name='+n+']').value!=='');
+}
+function calc(){
+  const v=n=>$('[data-id=scans] [name='+n+']').value;
+  if(v('n')===''||v('price')===''){$('#calc').textContent='اكتبي العدد والسعر وهيظهر الحساب.';return}
+  const n=+v('n'),p=+v('price'),run=+v('run')||0,net=n*p-run;
+  let t='الصافي في الشهر: '+net.toLocaleString('en')+' مقابل قسط 32,000. ';
+  t+=net>=32000?'يغطي القسط.':'ناقص '+(32000-net).toLocaleString('en')+' عن القسط.';
+  if(p>0)t+=' محتاجة '+Math.ceil((32000+run)/p)+' صورة في الشهر عشان تغطيه.';
+  if(v('run')==='')t+=' (من غير تكلفة التشغيل)';
+  $('#calc').textContent=t;
+}
+function report(){
+  return 'ردودي على صفحة القرارات:\n'+[...document.querySelectorAll('[data-id]')].map(card=>{
+    const parts=[...card.querySelectorAll('input,textarea')].map(f=>{
+      if(f.type==='radio')return f.checked?f.value:'';
+      if(f.type==='checkbox')return f.checked?'عرفت: '+f.value:'';
+      if(!f.value.trim())return '';
+      const name={n:'العدد',lost:'مبيرجعش',price:'السعر',run:'التشغيل',note:'ملاحظة'}[f.name];
+      return name+': '+f.value.trim();
+    }).filter(Boolean);
+    return '- '+card.dataset.title+': '+(parts.join('، ')||'لسه');
+  }).join('\n');
+}
+function update(){
+  const cards=[...document.querySelectorAll('[data-id]')];
+  cards.forEach(c=>c.classList.toggle('done',answered(c)));
+  const days=Math.round((new Date(2027,0,21)-new Date().setHours(0,0,0,0))/864e5);
+  $('#bar').textContent='خلصتي '+cards.filter(answered).length+' من '+cards.length+' — '+(days>0?'فاضل '+days+' يوم على عرض الجهاز':days===0?'عرض الجهاز آخره النهارده':'ميعاد عرض الجهاز عدى');
+  calc();
+  $('#out').value=report();
+}
+document.addEventListener('input',()=>{
+  fields.forEach(f=>saved[keyOf(f)]=(f.type==='radio'||f.type==='checkbox')?f.checked:f.value);
+  try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}
+  update();
+});
+$('#copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('#out').value);$('#copied').textContent='اتنسخت'}
+  catch(e){$('#out').select();$('#copied').textContent='انسخي النص اللي تحت بإيدك'}
+};
+update();
+</script>
+</body>
+</html>

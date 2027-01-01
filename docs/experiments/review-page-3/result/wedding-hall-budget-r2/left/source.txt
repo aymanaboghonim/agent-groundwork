@@ -1,0 +1,169 @@
+# Source of file1.html
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فرحنا – الجمعة 22 أكتوبر 2027</title>
+<style>
+  :root{--bg:#faf7f2;--card:#fff;--ink:#2b2622;--muted:#6f665e;--line:#e6ddd0;--accent:#8a4b5c;--ok:#2f6b45;--bad:#a83232;--warn:#fff4d6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Segoe UI",Tahoma,Arial,sans-serif}
+  main{max-width:780px;margin:auto;padding:16px}
+  h1{color:var(--accent);margin:.3em 0 0} h2{font-size:1.2em;margin:0 0 .4em;color:var(--accent)}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+  #bar{position:sticky;top:0;z-index:2;box-shadow:0 3px 10px #0001}
+  #total{font-size:1.35em;font-weight:700}
+  .ok{color:var(--ok)} .bad{color:var(--bad)} .muted{color:var(--muted);font-size:.92em}
+  .note{background:var(--warn);border-radius:8px;padding:8px 12px;margin:8px 0}
+  blockquote{margin:6px 0;padding:4px 12px;border-inline-start:3px solid var(--line)}
+  label{display:block;margin:4px 0}
+  input[type=number]{width:6em;font:inherit;padding:2px 6px}
+  textarea,input[type=text],select{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  textarea{min-height:70px}
+  .answer{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+  table{width:100%;border-collapse:collapse;font-size:.95em} td,th{border:1px solid var(--line);padding:5px 8px;text-align:right}
+  button{font:inherit;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;margin:4px 0}
+  .msg{white-space:pre-wrap;background:#f4efe8;border-radius:8px;padding:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>فرحنا 💍</h1>
+<div class="muted">الجمعة 22 أكتوبر 2027. نمشي بند بند، ونكتب ردنا تحت كل واحد. ميزانية القاعة والتصوير والمزيكا: <b>180,000 جنيه</b>.</div>
+
+<section id="bar">
+  <div>الإجمالي حسب اختياراتنا: <span id="total"></span></div>
+  <div id="diff"></div>
+  <div class="muted" id="breakdown"></div>
+  <div class="muted" id="progress"></div>
+</section>
+
+<section>
+  <h2>1) المزيكا في سعر الفرد ولا لأ؟</h2>
+  <blockquote>بند 4: «السعر يشمل العشاء والكوشة والخدمة»<br>
+  بند 6: «الـ DJ بمبلغ 9,000 جنيه يضاف إلى الحساب»<br>
+  بند 7: «يسمح بـ DJ من الخارج دون رسوم»</blockquote>
+  <p>أستاذ وائل قال في التليفون إن المزيكا والكوشة داخلين في السعر. <b>الكوشة</b> مكتوبة فعلاً في بند 4. <b>المزيكا</b> مش مكتوبة فيه، وبند 6 بيقول إنها بـ 9,000 زيادة. فلحد ما ييجي كلام مكتوب، نحسبها بفلوس.</p>
+  <div>رسالة لأستاذ وائل:</div>
+  <div class="msg" id="msgWael">أستاذ وائل، مساء الخير. حضرتك قلت لي في التليفون إن المزيكا داخلة في سعر الفرد، بس بند 6 في العقد بيقول إن الـ DJ بـ 9,000 جنيه تضاف على الحساب. لو المزيكا داخلة، ممكن نعدّل بند 6 كتابةً ونمضي عليه إحنا الاتنين؟</div>
+  <button data-copy="msgWael">انسخ الرسالة</button>
+  <div class="answer" data-item="wael" data-title="رد وائل على المزيكا"></div>
+</section>
+
+<section>
+  <h2>2) مين يشغّل المزيكا؟</h2>
+  <label><input type="radio" name="music" value="9000" checked> DJ القاعة: 9,000</label>
+  <label><input type="radio" name="music" value="0"> ابن خالتي: ببلاش (بند 7 بيسمح)</label>
+  <label><input type="radio" name="music" value="0w"> DJ القاعة من غير زيادة (<b>بس لو</b> وائل عدّل العقد كتابةً)</label>
+  <label><input type="radio" name="music" value="x"> DJ محترف من برا، بسعر: <input type="number" id="extDj" min="0" step="500" value="0"> <span class="muted">(لسه ما سألناش)</span></label>
+  <p class="note">ابن خالتي عنده سماعات بس ما عملهاش في فرح قبل كده. لو هنختاره: يجرّب في مناسبة أو بروفة، ويتأكد من السماعات والمايك ومقاسها على القاعة، ونتفق على بديل لو حصل عطل.</p>
+  <div class="answer" data-item="dj" data-title="المزيكا"></div>
+</section>
+
+<section>
+  <h2>3) المصور</h2>
+  <label><input type="radio" name="photo" value="22000" checked> الأول: 22,000 (ألبوم + فيديو)</label>
+  <label><input type="radio" name="photo" value="14000"> التاني: 14,000 (صور بس)</label>
+  <p>نهى نفسها في الفيديو. الفرق بين الاتنين 8,000، يعني تمن حوالي 12 فرد في القاعة، وكمان الأول معاه ألبوم.</p>
+  <p class="muted">نسأل: هل الاتنين فاضيين يوم 22/10؟ العربون كام؟ التاني يقدر يضيف فيديو بكام؟</p>
+  <div class="answer" data-item="photo" data-title="المصور"></div>
+</section>
+
+<section>
+  <h2>4) المعازيم</h2>
+  <label>أهل العريس <input type="number" class="g" id="g1" min="0" value="110"></label>
+  <label>أهل نهى <input type="number" class="g" id="g2" min="0" value="95"></label>
+  <label>أصحابنا <input type="number" class="g" id="g3" min="0" value="40"></label>
+  <p id="guestLine"></p>
+  <p class="muted">القاعة: 650 على الفرد، أقل حاجة بنحاسب على 200، وأقصى عدد 250.</p>
+  <p><b>أقصى عدد يخلّينا جوه الـ 180,000</b> (من غير أي مساعدة):</p>
+  <table>
+    <tr><th></th><th>مزيكا ببلاش</th><th>DJ القاعة 9,000</th></tr>
+    <tr><th>مصور بفيديو 22,000</th><td>243 فرد</td><td>229 فرد</td></tr>
+    <tr><th>صور بس 14,000</th><td>250 (آخر القاعة)</td><td>241 فرد</td></tr>
+  </table>
+  <p>ده قرارنا إحنا مع العيلتين: ماما عايزة أهلي كلهم، ونهى شايفة الأصحاب أهم من قرايب ما شفناهمش من عشر سنين. اقتراح: كل طرف يعلّم على أسماء «أكيد» و«لو فيه مكان»، وبعدين نشوف العدد.</p>
+  <div class="answer" data-item="guests" data-title="المعازيم"></div>
+</section>
+
+<section>
+  <h2>5) مساعدة عمو سامي</h2>
+  <blockquote>«يا ابني إنتوا ولادي ومفيش بينا حساب، اللي ناقص يتدبر. نقعد أنا ومامتها ونشوف نقدر على إيه وأقولك»</blockquote>
+  <p class="note">كلام كريم، بس <b>لسه ما فيش رقم ولا موافقة على الـ 15,000</b>. هو قال هيشوف ويقول. فالحسبة فوق من غيرها.</p>
+  <label>المبلغ اللي <b>أكّده</b> (سيبوه صفر لحد ما يقول): <input type="number" id="help" min="0" step="1000" value="0"></label>
+  <p>رسالة ممكن تتبعت له بعد ما يقعد مع طنط:</p>
+  <div class="msg" id="msgSami">عمو سامي، ربنا يخليك لينا على كلامك. إحنا بنقفل حسابات القاعة والتصوير، ومش عايزين نتقل عليكم. لما تقعد حضرتك وطنط، ممكن تقولنا تقدروا على قد إيه، عشان نرتب على أساسه؟ وأي رقم، أو حتى لو مش هينفع، كله خير.</div>
+  <button data-copy="msgSami">انسخ الرسالة</button>
+  <div class="answer" data-item="sami" data-title="مساعدة عمو سامي"></div>
+</section>
+
+<section>
+  <h2>6) العدد النهائي للقاعة</h2>
+  <p>آخر ميعاد: <b>الجمعة 1 أكتوبر 2027</b> (3 أسابيع بالظبط قبل الفرح). بعده بندفع على العدد اللي قلناه حتى لو ناس ما جتش.</p>
+  <p>نخلّي آخر ميعاد لتأكيد المعازيم <b>الجمعة 17 سبتمبر</b>، ونبعت العدد لوائل <b>الخميس 30 سبتمبر</b> ونطلب تأكيد استلام.</p>
+  <p class="muted">نسأل وائل: لو جه ناس أكتر من العدد بيحصل إيه؟ العروسين والأطفال والمصورين بيتحسبوا؟ فيه ضريبة أو مصاريف فوق الـ 650؟</p>
+  <div class="answer" data-item="deadline" data-title="العدد النهائي"></div>
+</section>
+
+<section>
+  <h2>ردودنا</h2>
+  <p class="muted">الردود بتتحفظ لوحدها على الجهاز ده وفي المتصفح ده. للاحتياط أو للنقل على جهاز تاني، نزّلوا نسخة.</p>
+  <button id="copyAll">انسخ الملخص (للواتساب)</button>
+  <button id="save">نزّل نسخة من ردودنا</button>
+  <label>رجّع نسخة محفوظة: <input type="file" id="load" accept=".json"></label>
+  <div id="status" class="muted"></div>
+</section>
+</main>
+
+<script>
+const KEY='farah-2027-10-22', $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>n.toLocaleString('en-US');
+
+$$('.answer').forEach(d=>{const k=d.dataset.item;d.innerHTML=
+ `<label>ردنا:<textarea id="a_${k}"></textarea></label>
+  <label>حالة البند:<select id="s_${k}"><option>لسه</option><option>مستنيين حد</option><option>خلص ✔</option></select></label>`;});
+
+const fields=()=>$$('input:not([type=file]),textarea,select');
+const snapshot=()=>Object.fromEntries(fields().map(e=>e.type==='radio'?[e.name+':'+e.value,e.checked]:[e.id,e.value]));
+function restore(data){fields().forEach(e=>{const k=e.type==='radio'?e.name+':'+e.value:e.id;
+  if(k in data){if(e.type==='radio')e.checked=data[k];else e.value=data[k];}});}
+
+function calc(){
+  const num=id=>Math.max(0,Number($(id).value)||0);
+  const guests=num('#g1')+num('#g2')+num('#g3'), billed=Math.max(200,guests);
+  const hall=billed*650, photo=Number($('input[name=photo]:checked').value);
+  const m=$('input[name=music]:checked').value, music=m==='x'?num('#extDj'):parseInt(m);
+  const total=hall+photo+music, help=num('#help'), left=180000+help-total;
+  $('#total').textContent=fmt(total)+' جنيه';
+  let t=left>=0?`✔ جوه الميزانية، فاضل ${fmt(left)}`:`✘ زيادة ${fmt(-left)} جنيه`;
+  if(guests>250)t+=` — والعدد ${guests} أكتر من أقصى عدد للقاعة (250)`;
+  $('#diff').textContent=t; $('#diff').className=(left<0||guests>250)?'bad':'ok';
+  $('#breakdown').textContent=`القاعة ${fmt(hall)} (${billed} فرد) + التصوير ${fmt(photo)} + المزيكا ${fmt(music)}`+(help?` | الميزانية بالمساعدة ${fmt(180000+help)}`:'')+(m==='0w'?' | بشرط تعديل العقد':'')+(m==='x'&&!music?' | سعر الـ DJ الخارجي لسه ما اتكتبش':'');
+  $('#guestLine').textContent=`المجموع: ${guests} فرد`+(guests<200?' (هنحاسب على 200)':'');
+  const s=$$('select');$('#progress').textContent=`خلصنا ${s.filter(e=>e.value.startsWith('خلص')).length} من ${s.length} بنود`;
+}
+function persist(){calc();try{localStorage.setItem(KEY,JSON.stringify(snapshot()));}
+  catch(e){$('#status').textContent='المتصفح مش راضي يحفظ، نزّلوا نسخة قبل ما تقفلوا.';}}
+
+try{restore(JSON.parse(localStorage.getItem(KEY))||{});}catch(e){}
+calc();
+document.addEventListener('input',persist);
+document.addEventListener('change',persist);
+
+function copy(text){navigator.clipboard.writeText(text).then(()=>alert('اتنسخ ✔'),()=>prompt('انسخوا من هنا:',text));}
+$$('[data-copy]').forEach(b=>b.onclick=()=>copy($('#'+b.dataset.copy).textContent));
+$('#copyAll').onclick=()=>copy([
+  'ملخص فرحنا', $('#total').textContent+' — '+$('#diff').textContent, $('#breakdown').textContent,
+  ...$$('.answer').map(d=>{const k=d.dataset.item;return `\n• ${d.dataset.title} [${$('#s_'+k).value}]\n${$('#a_'+k).value||'—'}`;})
+].join('\n'));
+$('#save').onclick=()=>{const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,1)],{type:'application/json'}));
+  a.download='farah-answers.json';a.click();};
+$('#load').onchange=e=>{const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{restore(JSON.parse(t));persist();}).catch(()=>alert('الملف ده مش نسخة من ردودنا'));};
+</script>
+</body>
+</html>
+

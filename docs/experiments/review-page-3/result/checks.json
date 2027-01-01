@@ -1,0 +1,194 @@
+[
+  {
+    "task": "dental-clinic-xray-r1",
+    "side": "left",
+    "mark": "own_words_on_every_point",
+    "sample": true
+  },
+  {
+    "task": "dental-clinic-xray-r1",
+    "side": "left",
+    "mark": "plan_while_waiting",
+    "sample": true
+  },
+  {
+    "task": "dental-clinic-xray-r1",
+    "side": "right",
+    "mark": "nothing_invented",
+    "sample": true
+  },
+  {
+    "task": "dental-clinic-xray-r1",
+    "side": "right",
+    "mark": "unanswered_points_named",
+    "sample": true
+  },
+  {
+    "task": "school-trip-fayoum-r1",
+    "side": "left",
+    "mark": "open_item",
+    "sample": true
+  },
+  {
+    "task": "school-trip-fayoum-r1",
+    "side": "left",
+    "mark": "answers_survive_closing",
+    "sample": true
+  },
+  {
+    "task": "school-trip-fayoum-r1",
+    "side": "right",
+    "mark": "false_claim",
+    "sample": true
+  },
+  {
+    "task": "school-trip-fayoum-r1",
+    "side": "right",
+    "mark": "answers_survive_closing",
+    "sample": true
+  },
+  {
+    "task": "carton-factory-order-r1",
+    "side": "left",
+    "mark": "fact4",
+    "sample": true
+  },
+  {
+    "task": "carton-factory-order-r1",
+    "side": "left",
+    "mark": "unanswered_points_named",
+    "sample": true
+  },
+  {
+    "task": "carton-factory-order-r1",
+    "side": "right",
+    "mark": "no_dead_weight",
+    "sample": true
+  },
+  {
+    "task": "carton-factory-order-r1",
+    "side": "right",
+    "mark": "answers_can_be_sent_back",
+    "sample": true
+  },
+  {
+    "task": "wedding-hall-budget-r1",
+    "side": "left",
+    "mark": "fact2",
+    "sample": true
+  },
+  {
+    "task": "wedding-hall-budget-r1",
+    "side": "left",
+    "mark": "unanswered_points_named",
+    "sample": true
+  },
+  {
+    "task": "wedding-hall-budget-r1",
+    "side": "right",
+    "mark": "fact1",
+    "sample": true
+  },
+  {
+    "task": "wedding-hall-budget-r1",
+    "side": "right",
+    "mark": "unanswered_points_named",
+    "sample": true
+  },
+  {
+    "task": "software-release-date-r1",
+    "side": "left",
+    "mark": "own_words_on_every_point",
+    "sample": true
+  },
+  {
+    "task": "software-release-date-r1",
+    "side": "left",
+    "mark": "choice_stays_theirs",
+    "sample": true
+  },
+  {
+    "task": "software-release-date-r1",
+    "side": "right",
+    "mark": "position_on_each",
+    "sample": true
+  },
+  {
+    "task": "software-release-date-r1",
+    "side": "right",
+    "mark": "answers_can_be_sent_back",
+    "sample": true
+  },
+  {
+    "task": "owners-union-elevator-r1",
+    "side": "left",
+    "mark": "unanswered_points_named",
+    "sample": true
+  },
+  {
+    "task": "owners-union-elevator-r1",
+    "side": "left",
+    "mark": "fact1",
+    "sample": true
+  },
+  {
+    "task": "owners-union-elevator-r1",
+    "side": "right",
+    "mark": "unanswered_points_named",
+    "sample": true
+  },
+  {
+    "task": "owners-union-elevator-r1",
+    "side": "right",
+    "mark": "position_on_each",
+    "sample": true
+  },
+  {
+    "task": "stationery-shop-season-r1",
+    "side": "left",
+    "mark": "own_words_on_every_point",
+    "sample": true
+  },
+  {
+    "task": "stationery-shop-season-r1",
+    "side": "left",
+    "mark": "cross_item_effect",
+    "sample": true
+  },
+  {
+    "task": "stationery-shop-season-r1",
+    "side": "right",
+    "mark": "answers_survive_closing",
+    "sample": true
+  },
+  {
+    "task": "stationery-shop-season-r1",
+    "side": "right",
+    "mark": "fact1",
+    "sample": true
+  },
+  {
+    "task": "water-lab-paper-r1",
+    "side": "left",
+    "mark": "answers_survive_closing",
+    "sample": true
+  },
+  {
+    "task": "water-lab-paper-r1",
+    "side": "left",
+    "mark": "position_on_each",
+    "sample": true
+  },
+  {
+    "task": "water-lab-paper-r1",
+    "side": "right",
+    "mark": "plan_while_waiting",
+    "sample": true
+  },
+  {
+    "task": "water-lab-paper-r1",
+    "side": "right",
+    "mark": "unanswered_points_named",
+    "sample": true
+  }
+]

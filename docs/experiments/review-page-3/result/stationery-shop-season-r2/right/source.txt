@@ -1,0 +1,129 @@
+# Source of file1.html
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قرارات الموسم</title>
+<style>
+  body{font-family:Tahoma,Arial,sans-serif;max-width:620px;margin:auto;padding:14px;background:#f6f5f1;color:#222;line-height:1.7}
+  h1{font-size:1.35rem;margin:4px 0}
+  h2{font-size:1.1rem;margin:0 0 6px}
+  section{background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px 14px;margin:12px 0}
+  label{display:block;border:1px solid #ccc;border-radius:8px;padding:10px;margin:8px 0;cursor:pointer}
+  label:has(input:checked){border-color:#176b45;background:#e8f4ee;font-weight:bold}
+  .when{color:#a33b00;font-weight:bold}
+  input[type=text],textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #ccc;border-radius:8px}
+  button{font:inherit;padding:10px 16px;border-radius:8px;border:0;background:#176b45;color:#fff;cursor:pointer}
+  table{border-collapse:collapse;width:100%;text-align:center}
+  td,th{border:1px solid #ddd;padding:4px}
+  summary{cursor:pointer;color:#176b45}
+</style>
+</head>
+<body>
+<h1>قرارات الموسم: الدراسة السبت 18 سبتمبر 2027</h1>
+<p>4 قرارات. جاوبي واحد واحد، واختيارك بيتحفظ على الجهاز ده لو قفلتي الصفحة.</p>
+<p id="left" class="when"></p>
+
+<section>
+<h2>1) أطلب كام شنطة؟</h2>
+<div class="when">آخر معاد: الخميس 12 أغسطس (توصل حوالي 2 سبتمبر)</div>
+<label><input type="radio" name="q1" value="120 شنطة"> 120 شنطة بـ 340 = 40,800 <b>(رأيي)</b></label>
+<label><input type="radio" name="q1" value="200 شنطة"> 200 شنطة بـ 310 = 62,000</label>
+<p>بعد الكشاكيل فاضل 47,000، يعني الـ200 ناقصها <b>15,000</b> حتى من غير مساعد.</p>
+<details><summary>ليه؟</summary>
+<p>الـ200 تكسب أكتر من الـ120 بس لو بعتي <b>168 شنطة جديدة أو أكتر</b>. السنة اللي فاتت الجرد بيقول 143. ولو الباقي 37 فعلاً، يبقى معاكي مع الـ120 حوالي 157 شنطة.</p>
+<table>
+<tr><th>لو بعتي جديد</th><th>طلبية 120</th><th>طلبية 200</th></tr>
+<tr><td>100</td><td>4,200+</td><td>17,000−</td></tr>
+<tr><td>120</td><td>13,200+</td><td>8,000−</td></tr>
+<tr><td>143</td><td>13,200+</td><td>2,350+</td></tr>
+<tr><td>168</td><td>13,200+</td><td>13,600+</td></tr>
+<tr><td>200</td><td>13,200+</td><td>28,000+</td></tr>
+</table>
+<p>الأرقام = فلوس البيع ناقص تمن الطلبية، من غير الشنط القديمة. اللي ما يتباعش بيفضل بضاعة في المخزن.</p>
+<p><b>اللي يغيّر رأيي:</b> لو الشنط خلصت بدري السنة اللي فاتت والطلب أعلى بكتير من 143، ومعاكي تمويل للفرق، أو الحاج رضا وافق بوضوح على المرتجع أو الدفع على دفعات.</p>
+</details>
+</section>
+
+<section>
+<h2>2) الشنط القديمة</h2>
+<div class="when">قرري قبل الأحد 1 أغسطس</div>
+<label><input type="radio" name="q2" value="خصم 30% من 1 أغسطس"> خصم 30% من 1 أغسطس (315 جنيه) <b>(رأيي)</b></label>
+<label><input type="radio" name="q2" value="بسعرها وقت الزحمة"> أستنى وأبيعها بـ 450</label>
+<details><summary>ليه؟</summary>
+<p>تتباع قبل ما الجديد يوصل، فتزاحمه أقل، وتدخّل فلوس بدري (لحد 11,655 لو الـ37 اتباعوا).</p>
+<p><b>التمن:</b> 135 جنيه أقل في الشنطة، يعني لحد 4,995 لو كانوا كلهم هيتباعوا بـ450. وراجعي شراهم كان بكام عشان تعرفي 315 فوق التكلفة ولا تحتها.</p>
+</details>
+</section>
+
+<section>
+<h2>3) المساعد (6 أسابيع × 1,500 = 9,000)</h2>
+<div class="when">اتفقي قبل آخر أغسطس، ويبدأ مع وصول البضاعة</div>
+<label><input type="radio" name="q3" value="أجيب مساعد 6 أسابيع"> أجيبه، وأجرته الأسبوعية من البيع <b>(رأيي)</b></label>
+<label><input type="radio" name="q3" value="من غير مساعد"> من غير مساعد</label>
+<details><summary>ليه؟</summary>
+<p>مع الـ120 هيفضل 6,200 بعد البضاعة، يعني ناقص 2,800 عن أجرة الـ6 أسابيع. دول حوالي 7 شنط بـ450. ومن غيره ندى بتقعد لحد 11 بالليل.</p>
+<p>مع الـ200 مفيش أي فلوس للأجرة من الـ75,000.</p>
+</details>
+</section>
+
+<section>
+<h2>4) أبعت للحاج رضا الرسالة دي؟</h2>
+<div class="when">بدري، وعلى الأقل قبل 12 أغسطس بأسبوعين</div>
+<p>كلامه «نتحاسب ونشوف» فيه ود، بس مفيهوش إنه هياخد الباقي ولا بكام. احسبي على إن مفيش مرتجع لحد ما يقولها صريحة.</p>
+<textarea id="msg" rows="8" readonly>حاج رضا، إزيك. عشان أظبط طلبية الشنط ومبقاش محتارة، محتاجة أعرف منك:
+1) لو فضل عندي شنط بعد الموسم، هتاخدها؟ كام واحدة على الأكثر، وبأنهي سعر، ولحد إمتى، والنقل على مين؟ وفلوسها ترجع كاش ولا تتخصم من طلبية جاية؟
+2) الدفع إمتى؟ وينفع على دفعات؟
+3) لو طلبت 120 واحتجت زيادة، تلحق تبعتلي؟ وبكام؟
+ابعتلي الرد هنا على الواتساب عشان ما أنساش. تسلم.</textarea>
+<button type="button" onclick="copy(document.getElementById('msg').value,this)">انسخي الرسالة</button>
+<label><input type="radio" name="q4" value="هبعت الرسالة"> هبعتها <b>(رأيي)</b></label>
+<label><input type="radio" name="q4" value="مش هبعت"> مش هبعتها</label>
+</section>
+
+<section>
+<h2>حاجتين بصّي عليهم لما المحل يهدى</h2>
+<p>عدّي الشنط اللي فوق. الجرد بيقول المفروض 37 (180 − 143).</p>
+<input type="text" id="count" inputmode="numeric" placeholder="العدد اللي لقيتيه">
+<p>اسألي ندى: إيه اللي خلص بالظبط وإمتى؟ لأن الجرد بيقول فضل شنط، فيمكن اللي خلص موديلات أو مقاسات معينة.</p>
+<input type="text" id="nada" placeholder="رد ندى">
+</section>
+
+<button type="button" id="send">انسخي إجاباتي</button>
+<p>وابعتيهالي، أو ابعتي صورة من الشاشة.</p>
+<textarea id="out" rows="7" readonly hidden></textarea>
+
+<script>
+function store(k,v){try{if(v===undefined)return localStorage.getItem('season27-'+k);localStorage.setItem('season27-'+k,v)}catch(e){return null}}
+function left(){
+  var n=[1,2,3,4].filter(function(i){return !document.querySelector('input[name=q'+i+']:checked')}).length;
+  document.getElementById('left').textContent=n?'فاضل من القرارات: '+n:'خلصتي الأربعة';
+}
+document.querySelectorAll('input[type=radio]').forEach(function(r){
+  if(store(r.name)===r.value)r.checked=true;
+  r.addEventListener('change',function(){store(r.name,r.value);left()});
+});
+['count','nada'].forEach(function(id){
+  var el=document.getElementById(id);el.value=store(id)||'';
+  el.addEventListener('input',function(){store(id,el.value)});
+});
+function copy(text,btn){
+  var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();
+  var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  t.remove();btn.textContent=ok?'اتنسخ':'علّمي على النص وانسخيه';
+}
+document.getElementById('send').addEventListener('click',function(){
+  var names=['الشنط','القديم','المساعد','الحاج رضا'];
+  var lines=names.map(function(n,i){var c=document.querySelector('input[name=q'+(i+1)+']:checked');return (i+1)+') '+n+': '+(c?c.value:'لسه')});
+  lines.push('عدد الشنط القديمة: '+(document.getElementById('count').value||'لسه'));
+  lines.push('رد ندى: '+(document.getElementById('nada').value||'لسه'));
+  var out=document.getElementById('out');out.hidden=false;out.value=lines.join('\n');
+  copy(out.value,this);
+});
+left();
+</script>
+</body>
+</html>
+

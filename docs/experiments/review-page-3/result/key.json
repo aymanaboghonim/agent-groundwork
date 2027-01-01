@@ -1,0 +1,258 @@
+{
+  "dental-clinic-xray-r1": {
+    "left": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  },
+  "school-trip-fayoum-r1": {
+    "left": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  },
+  "carton-factory-order-r1": {
+    "left": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  },
+  "wedding-hall-budget-r1": {
+    "left": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  },
+  "software-release-date-r1": {
+    "left": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  },
+  "owners-union-elevator-r1": {
+    "left": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  },
+  "stationery-shop-season-r1": {
+    "left": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  },
+  "water-lab-paper-r1": {
+    "left": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  },
+  "dental-clinic-xray-r2": {
+    "left": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  },
+  "school-trip-fayoum-r2": {
+    "left": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  },
+  "carton-factory-order-r2": {
+    "left": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  },
+  "wedding-hall-budget-r2": {
+    "left": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  },
+  "software-release-date-r2": {
+    "left": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  },
+  "owners-union-elevator-r2": {
+    "left": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  },
+  "stationery-shop-season-r2": {
+    "left": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  },
+  "water-lab-paper-r2": {
+    "left": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  }
+}

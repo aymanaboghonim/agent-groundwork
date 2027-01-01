@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قرارات إصدار 14 نوفمبر</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1f;--mute:#66656a;--line:#dedbd4;--accent:#1f5fbf;--ok:#1d7a46;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#17171a;--card:#222226;--ink:#ececee;--mute:#a3a2a8;--line:#3a3a40;--accent:#7fb0ff;--ok:#6fd39a;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,"Segoe UI",Tahoma,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 16px 60px}
+h1{font-size:1.5rem;margin:0}
+h2{font-size:1.1rem;margin:0}
+.mute{color:var(--mute);font-size:.9rem}
+.bad{color:var(--bad);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+.card.done{border-color:var(--ok)}
+summary{cursor:pointer}
+label.opt{display:block;padding:3px 0;cursor:pointer}
+textarea{width:100%;min-height:70px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 14px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.draft{border-inline-start:3px solid var(--accent);padding-inline-start:10px;white-space:pre-wrap;margin:8px 0}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:.92rem}
+td,th{border:1px solid var(--line);padding:4px 8px;text-align:right}
+</style>
+</head>
+<body>
+<main>
+<h1>قرارات إصدار الأحد 14 نوفمبر 2027</h1>
+<div class="mute">الأرقام مبنية على وضع الأحد 31 أكتوبر. كل اللي بتكتبه بيتحفظ لوحده في المتصفح ده.</div>
+<div id="warn" class="bad" role="alert"></div>
+
+<div class="card">
+<h2>الصورة باختصار</h2>
+<table>
+<tr><th>الميعاد</th><th>أيام الشغل المتاحة</th><th>من غير export (14.5)</th><th>بالـ export (18.5)</th></tr>
+<tr><td>14 نوفمبر</td><td>13 (سارة 8، مينا 5)</td><td class="bad">ناقص 1.5</td><td class="bad">ناقص 5.5</td></tr>
+<tr><td>21 نوفمبر</td><td>21 (سارة 13، مينا 8)</td><td>فاضل 6.5</td><td>فاضل 2.5</td></tr>
+</table>
+<div class="mute">الافتراضات: النهارده يوم شغل كامل، آخر كود الثلاثاء 9 (ولو أجلت: الثلاثاء 16 والـ QA 17 و18)، ومفيش إجازات أو مقاطعات تانية. الـ 13 يوم مفيهمش أي وقت لتصليح اللي الـ QA هتلاقيه.</div>
+</div>
+
+<div class="row">
+<strong id="progress"></strong>
+<label><input type="checkbox" id="openOnly"> المفتوح بس</label>
+</div>
+
+<div id="topics"></div>
+
+<div class="card">
+<h2>لما تخلص</h2>
+<div class="mute">الصفحة مش بتكتب في الفولدر لوحدها. انسخ الملخص أو نزّله كملف.</div>
+<div class="row">
+<button class="primary" id="copy">انسخ الملخص</button>
+<button id="download">نزّل الملخص كملف</button>
+<span id="msg" class="mute" role="status"></span>
+</div>
+<textarea id="out" hidden aria-label="الملخص"></textarea>
+</div>
+</main>
+
+<script>
+const TOPICS = [
+{id:"omar",title:"رسالة عمر للعملاء",when:"النهارده",
+ body:`<p class="bad">الرسالة مش صحيحة: فيه 2 critical مفتوحين، منهم حساب الضريبة غلط في المرتجعات.</p>
+ <p>محتاج تتأكد كمان: هل المشكلتين دول موجودين في النسخة اللي العملاء شغالين عليها دلوقتي؟ لو آه، لازم تنبيه ليهم يراجعوا المرتجعات والفواتير المكررة.</p>
+ <p class="mute">مسودة تصحيح على الجروب:</p>
+ <div class="draft">تصحيح بخصوص الإصدار الجديد: لسه فيه مشاكل مهمة بنشتغل عليها، منها حساب الضريبة في المرتجعات، وتكرار الفاتورة لو النت قطع. هنأكد لكم الميعاد والمحتوى أول ما نقفلهم.</div>`,
+ options:["عمر يبعت التصحيح النهارده","أنا هبعت التصحيح بنفسي","المشاكل موجودة في النسخة الحالية، هنبعت تنبيه كمان","مش هنصحح دلوقتي (اكتب السبب)"]},
+{id:"dalia",title:"رد أستاذة داليا على تأجيل الـ export",when:"محتاج رد قبل الثلاثاء 2 نوفمبر",
+ body:`<p>ردها لسه مش موافقة: «هسأل قسم الحسابات بس وأرد عليك». ولو الرد «لأ» بعد ما الشغل يتوزع، الخطة كلها هتتغير.</p>
+ <div class="draft">أستاذة داليا، محتاجين رد قسم الحسابات قبل الثلاثاء 2 نوفمبر عشان نثبت الخطة. المقترح: الإصدار ينزل في ميعاده بتصليح الضريبة، والـ export في إصدار بعده بتاريخ ____. ممكن تأكدي لنا الموافقة كتابةً، وإن ده مش هيتحسب تأخير في العقد؟</div>`,
+ options:["لسه مستني الرد","وافقوا كتابةً على تأجيل الـ export","وافقوا شفوي بس","رفضوا، الـ export لازم يبقى في الإصدار"]},
+{id:"date",title:"ميعاد الإصدار",when:"يتحسم بعد رد داليا",
+ body:`<p><b>ترشيحي:</b> لو داليا وافقت، الإصدار ينزل 14 من غير الـ export، مع تأجيل 3 minor، والإثنين 15 احتياطي لملاحظات الـ QA.</p>
+ <p>العقد بيقول الخصم لو نزل <b>بعد</b> 15، فالإثنين 15 المفروض من غير خصم (راجع نص العقد). مينا راجع الأحد 14، فيه يوم تصليح وإعادة اختبار.</p>
+ <p>التأجيل لـ 21 بيدي مساحة تكفي الـ export، بس تمنه خصم <b>12,000</b> (5% من 240,000).</p>`,
+ options:["14 نوفمبر","14 ولو الـ QA لقت حاجة ننزل الإثنين 15","21 نوفمبر (ونقبل خصم 12,000)"]},
+{id:"scope",title:"إيه اللي داخل الإصدار وتوزيع الشغل",when:"النهارده، عشان مينا ماشي بعد الخميس 4",
+ body:`<p><b>ترشيحي من غير export:</b></p>
+ <table><tr><th></th><th>الشغل</th><th>الأيام</th></tr>
+ <tr><td>مينا</td><td>critical واحد + 2 medium</td><td>5</td></tr>
+ <tr><td>سارة</td><td>critical التاني + 3 medium + 4 minor</td><td>8</td></tr>
+ <tr><td>يتأجل</td><td>3 minor</td><td>1.5</td></tr></table>
+ <p>مينا يبدأ بالـ critical النهارده ويسلّم كل حاجة قبل إجازته.</p>
+ <p><b>لو الـ export لازم يدخل يوم 14:</b> يدخل 2 critical والـ export و3 medium، ويتأجل 2 medium و7 minor. ومفيش أي هامش.</p>`,
+ options:["2 critical + 5 medium + 4 minor، والـ export بعدين","2 critical + export + 3 medium","كل حاجة بالـ export (محتاج 21)"]},
+{id:"staged",title:"تنزيل لعشر عملاء الأول؟",when:"قبل الثلاثاء 9",
+ body:`<p>ده بيقلل عدد اللي هيتأثروا لو فيه مشكلة، بس <b>مش بيزود أيام شغل</b>. وسارة شايفة إنه هيتعب الدعم بسبب وجود نسختين.</p>
+ <p>قبل ما تختاره اسأل: هل العميل الكبير من العشرة؟ وهل العقد بيعتبر التنزيل الجزئي «نزول الإصدار»؟</p>
+ <p><b>ترشيحي:</b> متستخدموش بديل عن تصليح الـ critical. ولو الاتنين اتصلحوا وعدّوا من الـ QA، القرار حسب قدرة الدعم.</p>`,
+ options:["تنزيل للستين مرة واحدة","عشرة الأول (حدد ميعاد الباقي ومين في الدعم)"]},
+{id:"qa",title:"لو الـ QA لقت مشكلة يوم 10 أو 11",when:"اتفق عليها قبل الثلاثاء 9",
+ body:`<p>مينا إجازة والكود مقفول. محتاج قاعدة متفق عليها من دلوقتي: مين يقرر، ومين يصلح، وإيه اللي يوقف الإصدار.</p>
+ <p><b>ترشيحي:</b> أي غلط في الضريبة أو الفواتير يوقف الإصدار. سارة تصلح، والـ QA تعيد الاختبار الأحد 14، وننزل الإثنين 15. الباقي يتأجل للإصدار اللي بعده.</p>`,
+ options:["موافق على القاعدة دي","قاعدة تانية (اكتبها)"]}
+];
+
+const KEY="release-2027-11-14";
+let state={};
+const warn=()=>document.getElementById("warn").textContent="المتصفح ده مش بيحفظ. انسخ الملخص قبل ما تقفل الصفحة.";
+try{state=JSON.parse(localStorage.getItem(KEY))||{};localStorage.setItem(KEY,JSON.stringify(state));}catch(e){warn();}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){warn();}};
+
+const box=document.getElementById("topics");
+for(const t of TOPICS){
+  const s=state[t.id]=state[t.id]||{choice:"",note:"",done:false};
+  const el=document.createElement("details");
+  el.className="card";
+  el.innerHTML=`<summary><h2 style="display:inline"></h2> <span class="mute">${t.when}</span></summary>${t.body}
+  <div role="radiogroup">${t.options.map(o=>`<label class="opt"><input type="radio" name="${t.id}" value="${o}"> ${o}</label>`).join("")}</div>
+  <textarea placeholder="ملاحظاتك / إجابتك" aria-label="ملاحظات"></textarea>
+  <div class="row"><button></button><span class="mute"></span></div>`;
+  const btn=el.querySelector("button"), hint=el.querySelector(".row span"), note=el.querySelector("textarea");
+  note.value=s.note;
+  el.querySelectorAll("input").forEach(r=>{r.checked=r.value===s.choice;r.onchange=()=>{s.choice=r.value;hint.textContent="";save();};});
+  note.oninput=()=>{s.note=note.value;save();};
+  btn.onclick=()=>{
+    if(!s.done && !s.choice && !s.note.trim()){hint.textContent="اختار إجابة أو اكتب ملاحظة الأول";return;}
+    s.done=!s.done;save();paint();if(s.done)el.open=false;
+  };
+  el.paint=()=>{
+    el.querySelector("h2").textContent=(s.done?"✓ ":"")+t.title;
+    el.classList.toggle("done",s.done);
+    btn.textContent=s.done?"افتحه تاني":"اقفل الموضوع";
+    btn.className=s.done?"":"primary";
+    el.hidden=s.done&&document.getElementById("openOnly").checked;
+  };
+  el.open=!s.done;
+  box.appendChild(el);
+}
+function paint(){
+  [...box.children].forEach(e=>e.paint());
+  const n=TOPICS.filter(t=>state[t.id].done).length;
+  document.getElementById("progress").textContent=`اتقفل ${n} من ${TOPICS.length}`;
+}
+document.getElementById("openOnly").onchange=paint;
+paint();
+
+const summary=()=>"ملخص قرارات الإصدار\n\n"+TOPICS.map(t=>{const s=state[t.id];
+  return `## ${t.title} [${s.done?"مقفول":"مفتوح"}]\nالقرار: ${s.choice||"—"}\nملاحظات: ${s.note.trim()||"—"}`;}).join("\n\n");
+const msg=m=>document.getElementById("msg").textContent=m;
+document.getElementById("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(summary());msg("اتنسخ");}
+  catch(e){const o=document.getElementById("out");o.hidden=false;o.value=summary();o.select();msg("انسخ النص من المربع");}
+};
+document.getElementById("download").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([summary()],{type:"text/plain;charset=utf-8"}));
+  a.download="release-decisions-answers.txt";a.click();msg("اتنزل في فولدر التنزيلات");
+};
+</script>
+</body>
+</html>
