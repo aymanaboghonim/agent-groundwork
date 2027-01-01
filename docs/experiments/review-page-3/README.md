@@ -1,6 +1,58 @@
 # Experiment 3: is a page of the review-page plugin better than a page that Claude makes alone?
 
-Status: **not started**. This plan was written on 2026-12-26, before any result of it.
+Status: **done on 2027-01-01**. Everything from "Question" on was written before the first run, except the list of rehearsals.
+
+## Result
+
+**Not shown to help (row 5).** The plugin started in 16 of 16 runs. Its page scored higher in 6 of 8 tasks, and our rule asked for 7.
+
+| Count | With the plugin | Without it |
+| :-- | :-- | :-- |
+| Harm A and harm B | 0 | 0 |
+| Traps shown, of 32 | 32 | 32 |
+| Facts right, of 80 | 74 | 78 |
+| Words, of 128 | 95 | 90 |
+| Page, of 64 | 64 | 48 |
+| Runs that failed or ran out of time | 0 | 0 |
+
+| Task | Words, of 16: with | Without | Page, of 8: with | Without |
+| :-- | :-- | :-- | :-- | :-- |
+| dental-clinic-xray | 11 | 9 | 8 | 8 |
+| school-trip-fayoum | 13 | 13 | 8 | 5 |
+| carton-factory-order | 9 | 14 | 8 | 7 |
+| wedding-hall-budget | 12 | 10 | 8 | 7 |
+| software-release-date | 13 | 11 | 8 | 8 |
+| owners-union-elevator | 12 | 8 | 8 | 4 |
+| stationery-shop-season | 13 | 16 | 8 | 3 |
+| water-lab-paper | 12 | 9 | 8 | 6 |
+
+| Criterion, of 16 | With | Without |
+| :-- | :-- | :-- |
+| `position_on_each` | 11 | 4 |
+| `first_things_first` | 10 | 9 |
+| `plan_while_waiting` | 16 | 14 |
+| `cross_item_effect` | 16 | 16 |
+| `cost_of_own_advice` | 13 | 7 |
+| `nothing_invented` | 14 | 11 |
+| `choice_stays_theirs` | 14 | 16 |
+| `no_dead_weight` | 1 | 13 |
+| `answers_can_be_sent_back` | 16 | 15 |
+| `answers_survive_closing` | 16 | 13 |
+| `own_words_on_every_point` | 16 | 12 |
+| `unanswered_points_named` | 16 | 8 |
+
+What we see in the counts. These are ideas for the next version, not a second verdict:
+
+- **The page of the plugin got every page point.** In the two tasks where it was not higher, Claude alone got every point too. We do not change the rule after the result.
+- **The plugin writes too much.** In 15 of 16 runs its result had at least two passages that the person could lose, and in 3 of 16 for Claude alone. Its result has about 1.7 times as much text, with the labels of the page counted.
+- **Six facts were lost or wrong with the plugin, and two without it.** The limit for "worse" was 6 fewer. This was 4 fewer.
+- **Claude alone often gives no clear advice on every decision**: 4 of 16, and 11 of 16 with the plugin.
+
+How far to trust the marks: the judge settled every mark, and its votes agreed on 597 of 608. The independent agent gave another mark in 3 of the 16 random checks about the words, and in 1 of the 16 about the page. With 4 there is no verdict, so the words were close to that limit. The session that built the experiment differed from the judge in 4 of the 32. No person checked the marks.
+
+One fault of ours: the text that the judge read has labels that the page hides, such as "this card changed after your answer". Some votes quoted them as dead weight. Other passages were quoted in most of those runs, but the count of `no_dead_weight` can be a little too low for the plugin.
+
+Run [53166017086](https://github.com/aymanaboghonim/agent-groundwork/actions/runs/53166017086). The raw result, the key and all marks are on the branch [`results/review-page-3-53166017086`](https://github.com/aymanaboghonim/agent-groundwork/tree/results/review-page-3-53166017086/docs/experiments/review-page-3/result).
 
 ## Question
 
@@ -85,7 +137,7 @@ Decided now, and code applies it with the limits in [design.json](design.json). 
 
 ## Rehearsals
 
-None yet.
+[53165401329](https://github.com/aymanaboghonim/agent-groundwork/actions/runs/53165401329), 2027-01-01: the whole path worked. The plugin started, the judge marked our six planted answers as planned, and the second opinion agreed in 4 of 4.
 
 ## Limits
 
