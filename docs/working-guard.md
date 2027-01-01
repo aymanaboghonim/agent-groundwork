@@ -34,7 +34,22 @@ You should see `"permissionDecision": "deny"` and the reason.
 - Claude Code ignores the hooks of a folder until you trust that folder. It asks you the first time you open it.
 - So it is one layer. The rules on GitHub are the wall: nobody can push to `main`, and the settings token is never on your computer.
 
-Tested: the script and the hook command, with 43 dangerous and 30 normal commands (Python 3, Linux, 2026-12-27). Also tested by a person inside a live session of Claude Code 2.1.347, on Ubuntu in WSL, in auto mode, on the same day: printing a token was refused, and `git reset --hard` stopped and asked, with the risk on the screen. Not tested in a live session yet: the rules of 2026-12-27 for MCP tools, for releases and for commands that change the guard.
+## What was tested, and what was not
+
+The script passes its own tests: 43 dangerous and 30 normal commands (Python 3, Linux, 2026-12-27). CI runs them on every pull request. A live session is a stronger test, because there a person sees what Claude Code really does:
+
+| Rule | Its own tests | A live session of Claude Code |
+| :-- | :-- | :-- |
+| Printing a token | Yes | **Yes**: refused (2.1.347, 2026-12-24) |
+| Losing work, `git reset --hard` | Yes | **Yes**: asked, with the risk on the screen (2.1.347, 2026-12-24) |
+| A command that changes the guard, `git checkout HEAD -- scripts/guard.py` | Yes | **Yes**: asked, with the risk on the screen, and did not run after "No" (2.1.358, 2027-01-01) |
+| An edit tool that changes the guard | Yes | Not yet |
+| A merge with `gh` or GraphQL | Yes | Not yet |
+| A merge or a release with an MCP tool | Yes | Not yet |
+| A release, or a change of the repo settings | Yes | Not yet |
+| Deleting a repo or the home folder, a force push, a script from the internet | Yes | Not yet |
+
+Every live test was on Ubuntu in WSL, by one person. Nobody has tested the guard on macOS or in PowerShell.
 
 ## Sources
 
