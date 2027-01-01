@@ -110,6 +110,13 @@ class Files(unittest.TestCase):
         self.assertTrue(check.check_pitfalls(self.root, CONFIG))
 
 
+class SecretsScan(unittest.TestCase):
+    def test_a_false_alarm_is_excused_only_in_one_exact_place(self):
+        lines = (ROOT / ".gitleaksignore").read_text(encoding="utf-8").splitlines()
+        for line in [line for line in lines if line.strip() and not line.startswith("#")]:
+            self.assertRegex(line, r"^[0-9a-f]{40}:[^:*]+:[a-z0-9-]+:[0-9]+$")
+
+
 class PullRequest(unittest.TestCase):
     def problems(self, **changes):
         pull = copy.deepcopy(PULL)

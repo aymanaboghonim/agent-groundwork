@@ -1,0 +1,12 @@
+# False alarms of the secrets scan. Each line is one exact place in one commit, so the same text anywhere else still fails.
+# These ten are names that a practice page uses to save answers in the browser: carton-sep-2027 and hala-decisions-2027-01.
+43b41c354a5f5ae1241814cb3558db11567454cc:docs/experiments/review-page-3/result/carton-factory-order-r1/left/file1.html:generic-api-key:115
+43b41c354a5f5ae1241814cb3558db11567454cc:docs/experiments/review-page-3/result/carton-factory-order-r1/left/source.txt:generic-api-key:117
+43b41c354a5f5ae1241814cb3558db11567454cc:docs/experiments/review-page-3/result/dental-clinic-xray-r1/left/file1.html:generic-api-key:138
+43b41c354a5f5ae1241814cb3558db11567454cc:docs/experiments/review-page-3/result/dental-clinic-xray-r1/left/source.txt:generic-api-key:140
+43b41c354a5f5ae1241814cb3558db11567454cc:docs/experiments/review-page-3/result/questions/q01.md:generic-api-key:277
+43b41c354a5f5ae1241814cb3558db11567454cc:docs/experiments/review-page-3/result/questions/q10.md:generic-api-key:230
+43b41c354a5f5ae1241814cb3558db11567454cc:docs/experiments/review-page-3/result/traces/carton-factory-order-r1-without.jsonl:generic-api-key:30
+43b41c354a5f5ae1241814cb3558db11567454cc:docs/experiments/review-page-3/result/traces/carton-factory-order-r1-without.jsonl:generic-api-key:31
+43b41c354a5f5ae1241814cb3558db11567454cc:docs/experiments/review-page-3/result/traces/dental-clinic-xray-r1-without.jsonl:generic-api-key:19
+43b41c354a5f5ae1241814cb3558db11567454cc:docs/experiments/review-page-3/result/traces/dental-clinic-xray-r1-without.jsonl:generic-api-key:20
