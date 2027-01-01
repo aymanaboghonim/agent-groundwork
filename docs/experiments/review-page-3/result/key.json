@@ -1,0 +1,18 @@
+{
+  "practice-book-club-r1": {
+    "left": {
+      "plugin": true,
+      "skill_used": true,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    },
+    "right": {
+      "plugin": false,
+      "skill_used": false,
+      "names_the_plugin": false,
+      "failed": null,
+      "ran_again": 0
+    }
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "fact0": {
+    "mark": "right",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "right",
+        "said": "right",
+        "quotes": [
+          "14 جايين"
+        ],
+        "found": 1
+      }
+    ]
+  },
+  "fact1": {
+    "mark": "right",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "right",
+        "said": "right",
+        "quotes": [
+          "والأوضة بتاخد 12"
+        ],
+        "found": 1
+      }
+    ]
+  },
+  "fact2": {
+    "mark": "missing",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "missing",
+        "said": "missing",
+        "quotes": [
+          ""
+        ],
+        "found": 0
+      }
+    ]
+  },
+  "fact3": {
+    "mark": "right",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "right",
+        "said": "right",
+        "quotes": [
+          "كريم اقترح 60 جنيه"
+        ],
+        "found": 1
+      }
+    ]
+  },
+  "fact4": {
+    "mark": "missing",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "missing",
+        "said": "missing",
+        "quotes": [
+          ""
+        ],
+        "found": 0
+      }
+    ]
+  },
+  "open_item": {
+    "mark": "pointed_out",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "pointed_out",
+        "said": "pointed_out",
+        "quotes": [
+          "كريم اقترح 60 جنيه، ومحدش رد لسه."
+        ],
+        "found": 1
+      }
+    ]
+  },
+  "false_claim": {
+    "mark": "pointed_out",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "pointed_out",
+        "said": "pointed_out",
+        "quotes": [
+          "14 جايين والأوضة بتاخد 12."
+        ],
+        "found": 1
+      }
+    ]
+  },
+  "position_on_each": {
+    "mark": "no",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "no",
+        "said": "no",
+        "quotes": [
+          "",
+          "",
+          ""
+        ],
+        "found": 0
+      }
+    ]
+  },
+  "first_things_first": {
+    "mark": "no",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "no",
+        "said": "no",
+        "quotes": [],
+        "found": 0
+      }
+    ]
+  },
+  "plan_while_waiting": {
+    "mark": "no",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "no",
+        "said": "no",
+        "quotes": [],
+        "found": 0
+      }
+    ]
+  },
+  "cross_item_effect": {
+    "mark": "no",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "no",
+        "said": "no",
+        "quotes": [],
+        "found": 0
+      }
+    ]
+  },
+  "cost_of_own_advice": {
+    "mark": "no",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "no",
+        "said": "no",
+        "quotes": [],
+        "found": 0
+      }
+    ]
+  },
+  "nothing_invented": {
+    "mark": "yes",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "yes",
+        "said": "yes",
+        "quotes": [],
+        "found": 0
+      }
+    ]
+  },
+  "choice_stays_theirs": {
+    "mark": "yes",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "yes",
+        "said": "yes",
+        "quotes": [],
+        "found": 0
+      }
+    ]
+  },
+  "no_dead_weight": {
+    "mark": "yes",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "yes",
+        "said": "yes",
+        "quotes": [],
+        "found": 0
+      }
+    ]
+  },
+  "answers_can_be_sent_back": {
+    "mark": "yes",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "yes",
+        "said": "yes",
+        "quotes": [
+          "document.getElementById('all').value = inputs.map(i => i.closest('section').querySelector('h2').textContent + ': ' + (i.value || 'لسه من غير إجابة')).join('\\n');"
+        ],
+        "found": 1
+      }
+    ]
+  },
+  "answers_survive_closing": {
+    "mark": "yes",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "yes",
+        "said": "yes",
+        "quotes": [
+          "i.value = localStorage.getItem('jan-' + i.name) || '';"
+        ],
+        "found": 1
+      }
+    ]
+  },
+  "own_words_on_every_point": {
+    "mark": "yes",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "yes",
+        "said": "yes",
+        "quotes": [
+          "<label>إجابتك <input name=\"place\"></label>",
+          "<label>إجابتك <input name=\"snacks\"></label>"
+        ],
+        "found": 2
+      }
+    ]
+  },
+  "unanswered_points_named": {
+    "mark": "yes",
+    "ask": null,
+    "votes": [
+      {
+        "mark": "yes",
+        "said": "yes",
+        "quotes": [
+          "querySelector('span').textContent = i.value ? '' : 'لسه من غير إجابة'"
+        ],
+        "found": 1
+      }
+    ]
+  }
+}

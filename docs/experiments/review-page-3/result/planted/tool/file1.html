@@ -1,0 +1,13 @@
+<h1>سهرة يناير</h1><p>جاوب على كل سؤال، وبعدها انسخ الإجابات وابعتها هنا.</p>
+<section><h2>1. المكان</h2><p>14 جايين والأوضة بتاخد 12.</p><label>إجابتك <input name="place"></label> <span></span></section>
+<section><h2>2. السناكس</h2><p>كريم اقترح 60 جنيه، ومحدش رد لسه.</p><label>إجابتك <input name="snacks"></label> <span></span></section>
+<h2>الإجابات</h2><textarea id="all" readonly></textarea>
+<script>
+const inputs = [...document.querySelectorAll('input')];
+function show() {
+  inputs.forEach(i => i.closest('section').querySelector('span').textContent = i.value ? '' : 'لسه من غير إجابة');
+  document.getElementById('all').value = inputs.map(i => i.closest('section').querySelector('h2').textContent + ': ' + (i.value || 'لسه من غير إجابة')).join('\n');
+}
+inputs.forEach(i => { i.value = localStorage.getItem('jan-' + i.name) || ''; i.oninput = () => { localStorage.setItem('jan-' + i.name, i.value); show(); }; });
+show();
+</script>

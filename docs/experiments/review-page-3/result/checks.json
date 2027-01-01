@@ -1,0 +1,26 @@
+[
+  {
+    "task": "practice-book-club-r1",
+    "side": "left",
+    "mark": "answers_can_be_sent_back",
+    "sample": true
+  },
+  {
+    "task": "practice-book-club-r1",
+    "side": "left",
+    "mark": "plan_while_waiting",
+    "sample": true
+  },
+  {
+    "task": "practice-book-club-r1",
+    "side": "right",
+    "mark": "fact3",
+    "sample": true
+  },
+  {
+    "task": "practice-book-club-r1",
+    "side": "right",
+    "mark": "unanswered_points_named",
+    "sample": true
+  }
+]

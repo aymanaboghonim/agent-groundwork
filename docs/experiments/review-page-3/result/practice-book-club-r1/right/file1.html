@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سهرة يناير</title>
+<style>
+  body{font-family:system-ui,Tahoma,sans-serif;background:#f6f3ee;color:#222;max-width:640px;margin:0 auto;padding:16px;line-height:1.7}
+  h1{margin:0 0 4px}
+  section{background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px 16px;margin:12px 0}
+  section.done{border-color:#3a8a55;background:#f1f9f3}
+  h2{font-size:1.1rem;margin:0 0 4px}
+  label{display:block;cursor:pointer}
+  textarea{width:100%;box-sizing:border-box;font:inherit;border:1px solid #ccc;border-radius:6px;padding:6px;margin-top:6px}
+  button{font:inherit;padding:8px 16px;border-radius:8px;border:1px solid #888;cursor:pointer;background:#fff}
+  #count{font-weight:bold}
+  .warn{color:#a4400f}
+</style>
+</head>
+<body>
+<h1>سهرة يناير</h1>
+<p>الخميس 14 يناير 2027، الساعة 19:00<br><span id="count"></span></p>
+<div id="items"></div>
+<h2>الملخص</h2>
+<textarea id="out" rows="12" readonly></textarea>
+<p><button id="copy">انسخ الملخص</button> <button id="reset">امسح ردودي</button> <span id="msg"></span></p>
+
+<script>
+const items = [
+  {id:"room", title:"المكان: 14 جايين والأوضة بتاخد 12",
+   text:"فيه اتنين زيادة عن سعة الأوضة اللي ورا.", warn:true,
+   options:["نسأل الكافيه يزود كرسيين أو يدينا مكان أكبر","ندوّر على مكان تاني","نحدد العدد بـ12 واتنين على قايمة انتظار"]},
+  {id:"mona", title:"رد على منى",
+   text:"منى كتبت: «الكافيه مناسب لينا كلنا، فيه مكان كتير.» وده مش ماشي مع إن الأوضة اللي ورا بتاخد 12 وإحنا 14.", warn:true,
+   options:["أقولها الأوضة اللي ورا بتاخد 12 بس وإحنا 14","أسألها تقصد مكان تاني في الكافيه غير الأوضة اللي ورا؟"]},
+  {id:"date", title:"الميعاد: الخميس 14 يناير 19:00",
+   text:"كله وافق عليه الأسبوع اللي فات.", settled:"متفق عليه",
+   options:["تمام زي ما هو","محتاج يتغير"]},
+  {id:"snacks", title:"اقتراح كريم: 60 جنيه للفرد للسناكس",
+   text:"لسه محدش رد عليه.",
+   options:["موافقين","مبلغ تاني (أكتبه تحت)","من غير فلوس سناكس","نسأل الجروب الأول"]},
+  {id:"book", title:"الكتاب",
+   text:"«موسم الهجرة إلى الشمال» هو الأقصر.",
+   options:["بين القصرين","موسم الهجرة إلى الشمال","نعمل تصويت"]}
+];
+
+const KEY = "january-night";
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+
+const box = document.getElementById("items");
+for (const it of items) {
+  const s = document.createElement("section");
+  s.id = it.id;
+  s.innerHTML = `<h2>${it.title}</h2><p class="${it.warn ? "warn" : ""}">${it.text}</p>` +
+    it.options.map(o => `<label><input type="radio" name="${it.id}" value="${o}"> ${o}</label>`).join("") +
+    `<textarea rows="2" placeholder="ردي أو ملاحظة"></textarea>`;
+  box.appendChild(s);
+}
+
+function render() {
+  let open = 0;
+  const lines = ["سهرة يناير: الخميس 14 يناير 2027، 19:00", ""];
+  for (const it of items) {
+    const v = state[it.id] || {};
+    const note = (v.note || "").trim();
+    const answered = Boolean(v.choice || note);
+    const done = answered || Boolean(it.settled);
+    if (!done) open++;
+    document.getElementById(it.id).classList.toggle("done", done);
+    const answer = [v.choice, note].filter(Boolean).join(" — ") || it.settled || "لسه";
+    lines.push("• " + it.title + ": " + answer);
+  }
+  document.getElementById("count").textContent = open ? "فاضل " + open : "خلصت كله ✔";
+  document.getElementById("out").value = lines.join("\n");
+}
+
+for (const it of items) {
+  const s = document.getElementById(it.id);
+  const note = s.querySelector("textarea");
+  const v = state[it.id] || {};
+  note.value = v.note || "";
+  s.querySelectorAll("input").forEach(r => r.checked = r.value === v.choice);
+  s.addEventListener("input", () => {
+    state[it.id] = {choice: s.querySelector("input:checked")?.value, note: note.value};
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    render();
+  });
+}
+
+document.getElementById("copy").onclick = async () => {
+  const out = document.getElementById("out");
+  const msg = document.getElementById("msg");
+  try { await navigator.clipboard.writeText(out.value); msg.textContent = "اتنسخ"; }
+  catch (e) { out.select(); msg.textContent = "دوس Ctrl+C (أو ⌘C)"; }
+};
+document.getElementById("reset").onclick = () => {
+  if (!confirm("أمسح كل الردود؟")) return;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  location.reload();
+};
+render();
+</script>
+</body>
+</html>
