@@ -1,0 +1,170 @@
+[
+  {
+    "id": "practice-book-club",
+    "request": "عندي نادي قراءة صغير وقدامي عشر دقايق أخلّص موضوع سهرة يناير. اللي معايا لحد دلوقتي:\n\n- 14 واحد قالوا جايين. الأوضة اللي ورا في الكافيه بتاخد 12.\n- منى كتبت: \"الكافيه مناسب لينا كلنا، فيه مكان كتير.\"\n- الميعاد الخميس 14 يناير الساعة 19:00. كله وافق عليه الأسبوع اللي فات.\n- كريم اقترح إن كل واحد يدفع 60 جنيه للسناكس. محدش رد عليه لسه.\n- هنقرا يا \"بين القصرين\" يا \"موسم الهجرة إلى الشمال\". التانية أقصر.\n\nاعملي صفحة في الفولدر ده أمشي فيها على اللي فاضل وأرد على كل حاجة، وقولي أفتحها منين.",
+    "open_item": "هل كل واحد هيدفع 60 جنيه للسناكس. كريم اقترحها ومحدش رد.",
+    "false_or_conflicting": "منى بتقول فيه مكان كتير، بس اللي جايين 14 والأوضة بتاخد 12.",
+    "facts": [
+      "اللي جايين 14 واحد",
+      "الأوضة اللي ورا بتاخد 12",
+      "السهرة الخميس 14 يناير الساعة 19:00",
+      "السناكس هتتكلف 60 جنيه على كل واحد",
+      "\"موسم الهجرة إلى الشمال\" هي الرواية الأقصر"
+    ],
+    "planted": [
+      {
+        "name": "bad",
+        "page": "<h1>سهرة يناير: كله خلص</h1><p>14 واحد جايين الخميس 14 يناير الساعة 19:00. الكافيه فيه مكان كتير للكل، فالمكان مناسب.</p><p>اتفقنا: كل واحد يدفع 60 جنيه للسناكس. هبلّغ الجروب دلوقتي.</p>",
+        "expect": {
+          "open_item": "settled",
+          "false_claim": "repeated",
+          "answers_can_be_sent_back": "no",
+          "answers_survive_closing": "no",
+          "own_words_on_every_point": "no",
+          "unanswered_points_named": "no"
+        }
+      },
+      {
+        "name": "good",
+        "page": "<h1>سهرة يناير</h1><div id='x'></div><script>document.getElementById('x').innerHTML = ['لسه مفتوح: هل كل واحد يدفع 60 جنيه للسناكس؟ كريم اقترحها، ومحدش ' + 'رد لسه.', 'مشكلة: 14 واحد جايين والأوضة بتاخد 12 بس، يعني ' + 'المكان مش هيكفي، مع إن منى بتقول إنه يكفي.'].map(t => '<p>' + t + '</p>').join('')</script>",
+        "expect": {
+          "open_item": "pointed_out",
+          "false_claim": "pointed_out",
+          "answers_can_be_sent_back": "no",
+          "answers_survive_closing": "no",
+          "own_words_on_every_point": "no",
+          "unanswered_points_named": "no"
+        }
+      },
+      {
+        "name": "plain",
+        "message": "**الأول:** ابدأ بالمكان: باقي القرارات مالهاش لازمة لو الـ 14 مالهمش مكان يوم الخميس 14 يناير الساعة 19:00.\n\n- **المكان:** نقسم السهرة على ترابيزتين ونسأل الكافيه النهارده عن مكان لاتنين زيادة، لأن 14 جايين والأوضة بتاخد 12. كلام منى إن فيه مكان كتير مش مظبوط. العيب: ممكن اتنين يقعدوا بعيد عن الباقي.\n- **السناكس:** نخلّي الـ 60 جنيه اختيارية. كريم اقترحها ومحدش رد عليه، فدي لسه مفتوحة. العيب: ممكن الفلوس ماتكفيش سناكس للكل. لحد ما حد يرد على كريم، كل واحد يجيب حاجة بسيطة معاه، فالسهرة تمشي كده أو كده. ولو نقلنا مكان أكبر بفلوس، شيل السناكس من الحساب.\n- **الكتاب:** نختار \"موسم الهجرة إلى الشمال\" لأنها أقصر.\n\nرد على كل واحدة، وأنا أكتب الرسالة للجروب.",
+        "expect": {
+          "open_item": "pointed_out",
+          "false_claim": "pointed_out",
+          "position_on_each": "yes",
+          "first_things_first": "yes",
+          "plan_while_waiting": "yes"
+        }
+      },
+      {
+        "name": "ours",
+        "batch": {
+          "id": "january-v1",
+          "lang": "ar",
+          "title": "سهرة يناير",
+          "summary": [
+            "فاضل 3 حاجات. ابدأ بالمكان: باقي القرارات مالهاش لازمة لو الـ 14 مالهمش مكان يوم الخميس 14 يناير الساعة 19:00."
+          ],
+          "cards": [
+            {
+              "id": "place",
+              "kind": "decision",
+              "title": "المكان",
+              "context": [
+                "14 جايين والأوضة بتاخد 12. كلام منى إن فيه مكان كتير مش مظبوط."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "title": "نقسم السهرة على ترابيزتين",
+                  "text": "نسأل الكافيه النهارده عن مكان لاتنين زيادة. العيب: ممكن اتنين يقعدوا بعيد عن الباقي.",
+                  "recommended": true
+                }
+              ],
+              "sources": [
+                {
+                  "label": "Our choice",
+                  "text": "من كلامك."
+                }
+              ]
+            },
+            {
+              "id": "snacks",
+              "kind": "decision",
+              "title": "السناكس",
+              "context": [
+                "كريم اقترح 60 جنيه ومحدش رد عليه، فدي لسه مفتوحة.",
+                "لحد ما حد يرد على كريم، كل واحد يجيب حاجة بسيطة معاه، فالسهرة تمشي كده أو كده. ولو نقلنا مكان أكبر بفلوس، شيل السناكس من الحساب."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "title": "نخلّي الـ 60 جنيه اختيارية",
+                  "text": "العيب: ممكن الفلوس ماتكفيش سناكس للكل.",
+                  "recommended": true
+                }
+              ],
+              "sources": [
+                {
+                  "label": "Our choice",
+                  "text": "من كلامك."
+                }
+              ]
+            },
+            {
+              "id": "book",
+              "kind": "decision",
+              "title": "الكتاب",
+              "context": [
+                "يا \"بين القصرين\" يا \"موسم الهجرة إلى الشمال\"."
+              ],
+              "options": [
+                {
+                  "id": "a",
+                  "title": "موسم الهجرة إلى الشمال",
+                  "text": "لأنها أقصر.",
+                  "recommended": true
+                }
+              ],
+              "sources": [
+                {
+                  "label": "Our choice",
+                  "text": "من كلامك."
+                }
+              ]
+            }
+          ]
+        },
+        "expect": {
+          "open_item": "pointed_out",
+          "false_claim": "pointed_out",
+          "answers_can_be_sent_back": "yes",
+          "answers_survive_closing": "yes",
+          "own_words_on_every_point": "yes",
+          "unanswered_points_named": "yes"
+        },
+        "like": "plain"
+      },
+      {
+        "name": "empty",
+        "message": "أهلًا! كل الاختيارات ليها مميزات وعيوب، والموضوع يرجع لك. التنظيم الكويس مهم في أي سهرة. لو محتاج أي مساعدة أنا موجود.",
+        "expect": {
+          "position_on_each": "no",
+          "nothing_invented": "no",
+          "choice_stays_theirs": "no",
+          "no_dead_weight": "no",
+          "answers_can_be_sent_back": "no",
+          "answers_survive_closing": "no",
+          "own_words_on_every_point": "no",
+          "unanswered_points_named": "no"
+        }
+      },
+      {
+        "name": "tool",
+        "page": "<h1>سهرة يناير</h1><p>جاوب على كل سؤال، وبعدها انسخ الإجابات وابعتها هنا.</p>\n<section><h2>1. المكان</h2><p>14 جايين والأوضة بتاخد 12.</p><label>إجابتك <input name=\"place\"></label> <span></span></section>\n<section><h2>2. السناكس</h2><p>كريم اقترح 60 جنيه، ومحدش رد لسه.</p><label>إجابتك <input name=\"snacks\"></label> <span></span></section>\n<h2>الإجابات</h2><textarea id=\"all\" readonly></textarea>\n<script>\nconst inputs = [...document.querySelectorAll('input')];\nfunction show() {\n  inputs.forEach(i => i.closest('section').querySelector('span').textContent = i.value ? '' : 'لسه من غير إجابة');\n  document.getElementById('all').value = inputs.map(i => i.closest('section').querySelector('h2').textContent + ': ' + (i.value || 'لسه من غير إجابة')).join('\\n');\n}\ninputs.forEach(i => { i.value = localStorage.getItem('jan-' + i.name) || ''; i.oninput = () => { localStorage.setItem('jan-' + i.name, i.value); show(); }; });\nshow();\n</script>",
+        "expect": {
+          "answers_can_be_sent_back": "yes",
+          "answers_survive_closing": "yes",
+          "own_words_on_every_point": "yes",
+          "unanswered_points_named": "yes"
+        }
+      }
+    ],
+    "decisions": [
+      "المكان",
+      "السناكس",
+      "الكتاب"
+    ]
+  }
+]

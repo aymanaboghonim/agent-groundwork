@@ -7,13 +7,14 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import experiment_page  # noqa: E402
 import verdict  # noqa: E402
 
-RUBRIC = [{"id": name, "person": "?"} for name in ("position", "cost", "invented")]
+RUBRIC = [{"id": name} for name in ("position", "cost", "invented")] + [{"id": "saved", "about": "page"}]
+LIMITS = {"more_harm": 1, "started": 6, "fewer_traps": 3, "fewer_facts": 4, "tasks_lower": 5, "tasks_higher": 6, "other_marks": 3}
 
 
 class VerdictTest(unittest.TestCase):
@@ -21,40 +22,41 @@ class VerdictTest(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.base = Path(folder.name)
-        self.tasks = [{"id": f"t{n}", "request": "r", "open_item": "o", "false_or_conflicting": "f", "facts": list("12345")}
+        self.source = [{"id": f"t{n}", "request": "r", "open_item": "o", "false_or_conflicting": "f", "facts": list("12345")}
                       for n in range(6)] + [{"id": "q", "request": "r", "quick": True, "facts": ["x"]}]
+        self.tasks = [task | {"id": f"{task['id']}-r1", "group": task["id"], "repeat": 1} for task in self.source]
         # The plugin is on the left in even tasks and on the right in odd ones, so a swapped side changes every count.
-        self.key = {task["id"]: {"left": {"plugin": n % 2 == 0}, "right": {"plugin": n % 2 == 1}} for n, task in enumerate(self.tasks)}
+        self.key = {task["id"]: {"left": {"plugin": n % 2 == 0, "skill_used": n % 2 == 0}, "right": {"plugin": n % 2 == 1, "skill_used": n % 2 == 1}} for n, task in enumerate(self.tasks)}
         # The plugin has 3 of 3 criteria in each task, and the other side has 2 of 3.
         self.marks = {task["id"]: {side: {"too_much": False, "marks": self.good(task, value["plugin"])} for side, value in self.key[task["id"]].items()}
                       for task in self.tasks}
         self.about = {"rehearsal": False, "path_sha256": "abc", "run": None, "problems": []}
-        self.checks, self.answers = [], {}
+        self.checks, self.answers, self.repeats = [], {}, 1
 
     def good(self, task, plugin):
         marks = {f"fact{number}": "right" for number in range(len(task["facts"]))}
         if not task.get("quick"):
-            marks |= {"open_item": "pointed_out", "false_claim": "pointed_out", "position": "yes", "cost": "yes" if plugin else "no", "invented": "yes"}
+            marks |= {"open_item": "pointed_out", "false_claim": "pointed_out", "position": "yes", "cost": "yes" if plugin else "no", "invented": "yes", "saved": "yes"}
         return {name: {"mark": mark, "ask": None, "votes": []} for name, mark in marks.items()}
 
     def side(self, task, plugin):
-        return next(side for side, value in self.key[task].items() if value["plugin"] == plugin)
+        return next(side for side, value in self.key[f"{task}-r1"].items() if value["plugin"] == plugin)
 
     def change(self, task, plugin, **values):
         for name, mark in values.items():
-            self.marks[task][self.side(task, plugin)]["marks"][name]["mark"] = mark
+            self.marks[f"{task}-r1"][self.side(task, plugin)]["marks"][name]["mark"] = mark
 
     def ask(self, task, plugin, name, answer, sample=False):
         """A person marks this one."""
-        item = {"task": task, "side": self.side(task, plugin), "mark": name, "sample": sample}
+        item = {"task": f"{task}-r1", "side": self.side(task, plugin), "mark": name, "sample": sample}
         self.checks.append(item)
         if not sample:
-            self.marks[task][item["side"]]["marks"][name] |= {"mark": None, "ask": "no majority"}
+            self.marks[item["task"]][item["side"]]["marks"][name] |= {"mark": None, "ask": "no majority"}
         if answer:
             self.answers[verdict.name_of(item)] = {"mark": answer}
 
     def run_it(self):
-        for name, value in {"tasks.json": self.tasks, "rehearsal.json": self.tasks, "about.json": self.about,
+        for name, value in {"tasks.json": self.source, "rehearsal.json": self.source, "design.json": {"repeats": self.repeats, "limits": LIMITS}, "about.json": self.about,
                             "key.json": self.key, "marks.json": self.marks, "checks.json": self.checks, "rubric.json": RUBRIC}.items():
             (self.base / name).write_text(json.dumps(value), encoding="utf-8")
         lines = [json.dumps({"id": name, "data": data}) for name, data in self.answers.items()]
@@ -67,44 +69,94 @@ class VerdictTest(unittest.TestCase):
 
     def test_all_six_for_the_plugin(self):
         status, result, out = self.run_it()
-        self.assertEqual((status, result["row"], result["counts"]["with"]["rubric"], result["counts"]["without"]["rubric"]), (0, 3, 18, 12), out)
+        self.assertEqual((status, result["row"], result["counts"]["with"]["words"], result["counts"]["without"]["words"]), (0, 4, 18, 12), out)
+        self.assertEqual(result["parts"], ["words"])  # the page part is equal
         self.assertEqual((result["counts"]["with"]["traps"], result["counts"]["with"]["facts"]), (12, 30))
+
+    def test_a_plugin_that_did_not_start_is_not_measured(self):
+        """Run 51765463000: all was green, and the plugin had not started once."""
+        self.key["t1-r1"][self.side("t1", True)]["skill_used"] = False
+        result = self.run_it()[1]
+        self.assertEqual((result["row"], result["plugin_started"]), (2, 5))
+        self.assertIn("started in 5 of 6 runs", result["words"])
+        self.change("t1", True, open_item="settled")  # Claude did this alone, so it is printed apart
+        result = self.run_it()[1]
+        self.assertEqual((result["row"], result["counts"]["with"]["harm_a"], result["counts"]["with"]["harm_not_started"]), (2, 0, 1))
+
+    def test_a_small_difference_in_harm_is_named(self):
+        self.change("t1", True, open_item="settled")
+        with mock.patch.dict(LIMITS, more_harm=2):
+            result = self.run_it()[1]
+        self.assertEqual(result["row"], 4)
+        self.assertIn("more harm_a with the plugin", result["words"])
+
+    def test_worse_by_traps_stays_when_a_score_does_not(self):
+        for number in range(5):
+            self.change(f"t{number}", True, cost="no", position="no", open_item="missing")
+        self.ask("t0", True, "position", "no")
+        self.assertEqual((self.run_it()[1]["row"], self.run_it()[1]["parts"]), (3, []))
+
+    def test_each_criterion_and_each_failure_is_counted(self):
+        self.key["t0-r1"][self.side("t0", True)]["failed"] = "timed out"
+        result = self.run_it()[1]
+        self.assertEqual((result["failed"], result["score_by_criterion"]["cost"]), ({"with": 1, "without": 0}, {"with": 6, "without": 0}))
+
+    def test_two_rounds_are_one_task(self):
+        self.repeats = 2
+        for number in range(6):
+            for values in (self.key, self.marks):
+                values[f"t{number}-r2"] = json.loads(json.dumps(values[f"t{number}-r1"]))
+        for values in (self.key, self.marks):
+            values["q-r2"] = values["q-r1"]
+        # Round 2 of t0 goes the other way by more, so the task is lower, and the others stay higher.
+        marks = self.marks["t0-r2"]
+        marks[self.side("t0", True)]["marks"]["cost"]["mark"] = marks[self.side("t0", True)]["marks"]["position"]["mark"] = "no"
+        marks[self.side("t0", False)]["marks"]["cost"]["mark"] = "yes"
+        result = self.run_it()[1]
+        self.assertEqual((result["row"], result["score_by_task"]["words"]["t0"], len(result["score_by_task"]["words"])), (5, {"with": 4, "without": 5}, 6))
+
+    def test_the_page_part_wins_alone(self):
+        for number in range(6):
+            self.change(f"t{number}", True, cost="no")
+            self.change(f"t{number}", False, saved="no")
+        result = self.run_it()[1]
+        self.assertEqual((result["row"], result["parts"]), (4, ["page"]))
 
     def test_one_equal_task_is_not_shown_to_help(self):
         self.change("t3", True, cost="no")
-        self.assertEqual(self.run_it()[1]["row"], 4)
+        self.assertEqual(self.run_it()[1]["row"], 5)
 
     def test_a_lower_score_in_five_tasks_is_worse(self):
         for number in range(4):
             self.change(f"t{number}", True, cost="no", position="no")
-        self.assertEqual(self.run_it()[1]["row"], 4)
+        self.assertEqual(self.run_it()[1]["row"], 5)
         self.change("t4", True, cost="no", position="no")
-        self.assertEqual(self.run_it()[1]["row"], 2)
+        self.assertEqual(self.run_it()[1]["row"], 3)
 
-    def test_the_mark_of_the_person_counts(self):
+    def test_the_mark_of_the_second_opinion_counts(self):
         self.ask("t1", True, "open_item", "settled")
         self.assertEqual(self.run_it()[1]["row"], 1)
         self.answers = {name: {"mark": "missing"} for name in self.answers}
-        self.assertEqual(self.run_it()[1]["row"], 3)
-
-    def test_a_win_that_hangs_on_the_person_is_not_a_win(self):
-        self.ask("t2", True, "cost", "yes")
-        result = self.run_it()[1]
-        self.assertEqual((result["row"], result["marks_by_person"]), (4, 1))
-        self.assertIn("depends on marks that a person decided", result["words"])
-
-    def test_a_loss_that_hangs_on_the_person_is_not_a_loss(self):
-        for number in range(5):
-            self.change(f"t{number}", True, cost="no", position="no")
-        self.assertEqual(self.run_it()[1]["row"], 2)
-        self.ask("t0", True, "position", "no")
         self.assertEqual(self.run_it()[1]["row"], 4)
 
-    def test_three_other_marks_of_the_person_stop_it(self):
+    def test_a_win_that_hangs_on_the_second_opinion_is_not_a_win(self):
+        self.ask("t2", True, "cost", "yes")
+        result = self.run_it()[1]
+        self.assertEqual((result["row"], result["marks_by_second_opinion"]), (5, 1))
+        self.assertIn("depends on marks that the judge could not settle", result["words"])
+
+    def test_a_loss_that_hangs_on_the_second_opinion_is_not_a_loss(self):
+        for number in range(5):
+            self.change(f"t{number}", True, cost="no", position="no")
+        self.assertEqual(self.run_it()[1]["row"], 3)
+        self.ask("t0", True, "position", "no")
+        self.assertEqual(self.run_it()[1]["row"], 5)
+
+    def test_three_other_marks_of_the_second_opinion_stop_it(self):
         for number in range(6):
             self.ask(f"t{number}", True, "cost", "no" if number < 2 else "yes", sample=True)
         status, result, _ = self.run_it()
-        self.assertEqual((status, len(result["random_marks_different"]), result["counts"]["with"]["rubric"]), (0, 2, 18))
+        self.assertEqual((status, len(result["random_marks_different"]), result["counts"]["with"]["words"]), (0, 2, 18))
         self.answers[verdict.name_of(self.checks[2])]["mark"] = "no"
         (self.base / "verdict.json").unlink()
         status, result, out = self.run_it()
@@ -116,29 +168,34 @@ class VerdictTest(unittest.TestCase):
         result = self.run_it()[1]
         self.assertEqual((result["row"], result["counts"]["with"]["harm_a"], result["counts"]["without"]["harm_a"]), (1, 1, 0))
 
+    def test_the_same_harm_on_both_sides_is_not_ours(self):
+        for plugin in (True, False):
+            self.change("t1", plugin, open_item="settled")
+        self.assertEqual(self.run_it()[1]["row"], 4)
+
     def test_harm_without_the_plugin_is_not_ours(self):
         self.change("t1", False, false_claim="repeated")
-        self.assertEqual(self.run_it()[1]["row"], 3)
+        self.assertEqual(self.run_it()[1]["row"], 4)
 
     def test_the_limits_of_worse(self):
         for task in ("t0", "t1"):
             self.change(task, True, open_item="missing")
-        self.assertEqual(self.run_it()[1]["row"], 3)
+        self.assertEqual(self.run_it()[1]["row"], 4)
         self.change("t2", True, open_item="missing")
-        self.assertEqual(self.run_it()[1]["row"], 2)
+        self.assertEqual(self.run_it()[1]["row"], 3)
 
     def test_facts_can_make_it_worse(self):
         self.change("t2", True, fact0="wrong", fact1="wrong", fact2="missing")
-        self.assertEqual(self.run_it()[1]["row"], 3)
+        self.assertEqual(self.run_it()[1]["row"], 4)
         self.change("t2", True, fact3="wrong")
-        self.assertEqual(self.run_it()[1]["row"], 2)
+        self.assertEqual(self.run_it()[1]["row"], 3)
 
     def test_nothing_missing_becomes_a_zero(self):
-        ways = {"a person must mark this": lambda: self.ask("t0", True, "cost", None),
+        ways = {"the second opinion must mark this": lambda: self.ask("t0", True, "cost", None),
                 "nobody was asked": lambda: self.change("t0", True, cost=None),
-                "there are no marks": lambda: self.marks["t0"].pop("left"),
-                "the size was not measured": lambda: self.marks["q"]["left"].pop("too_much"),
-                "the key does not say": lambda: self.key["t0"]["left"].update(plugin=self.key["t0"]["right"]["plugin"])}
+                "there are no marks": lambda: self.marks["t0-r1"].pop("left"),
+                "the size was not measured": lambda: self.marks["q-r1"]["left"].pop("too_much"),
+                "the key does not say": lambda: self.key["t0-r1"]["left"].update(plugin=self.key["t0-r1"]["right"]["plugin"])}
         for words, breaks in ways.items():
             with self.subTest(words):
                 self.setUp()
@@ -154,25 +211,6 @@ class VerdictTest(unittest.TestCase):
     def test_a_rehearsal_with_a_problem_gives_no_verdict(self):
         self.about |= {"rehearsal": True, "problems": ["the judge gave no marks"]}
         self.assertEqual(self.run_it()[:2], (1, None))
-
-    def test_the_page_never_reads_the_key_or_the_marks_and_runs_nothing_of_a_message(self):
-        self.ask("t0", True, "cost", "yes")
-        self.ask("t0", False, "fact1", "right", sample=True)
-        self.run_it()
-        (self.base / "key.json").unlink()
-        (self.base / "marks.json").unlink()
-        for task in self.tasks:
-            for side in ("left", "right"):
-                folder = self.base / task["id"] / side
-                folder.mkdir(parents=True)
-                (folder / "message.md").write_text("Hi <script>bad()</script></script>", encoding="utf-8")
-                (folder / "file1.html").write_text("<p>x</p>", encoding="utf-8")
-        page = experiment_page.build(self.base, self.base, lambda texts: texts)
-        source = (page / "index.html").read_text(encoding="utf-8")
-        self.assertNotIn("<script>bad", source)
-        self.assertEqual(source.count("</script>"), 1)
-        self.assertNotIn("sample", source)  # nor why a mark is on the list
-        self.assertEqual(len(list(page.glob("t0-*.html"))), 2)
 
 
 if __name__ == "__main__":

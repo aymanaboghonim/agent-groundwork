@@ -99,7 +99,7 @@ The owner starts [`experiment.yml`](../../../.github/workflows/experiment.yml) o
 5. It puts each pair on a random side. `key.json` says which side had the plugin: open it last.
 6. It checks by code that each quote of the judge is really in the text. A mark without its quote needs a person.
 7. It saves everything on a new branch, `results/review-page-1-<run number>` or `rehearsals/...`, so that anyone can check it.
-8. [`experiment_page.py`](../../../scripts/experiment_page.py) builds the page for the person. The marks stay locked until every choice is saved.
+8. `experiment_page.py` (removed after experiment 2) builds the page for the person. The marks stay locked until every choice is saved.
 9. [`verdict.py`](../../../scripts/verdict.py) opens the key, counts, and says the row of the table above.
 
 ## Limits
