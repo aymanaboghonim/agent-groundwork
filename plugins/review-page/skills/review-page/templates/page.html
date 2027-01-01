@@ -122,7 +122,7 @@ textarea{width:100%;min-height:76px;font:inherit;font-size:16px;line-height:1.6;
 <button type="button" id="next"></button>
 </div></div>
 <div class="page"><nav id="index"></nav><main><div id="list"></div>
-<section id="finish"><p id="finishL"></p><button type="button" class="pri" id="copy"></button>
+<section id="finish"><p id="finishL"></p><p id="copyHint" hidden></p><button type="button" class="pri" id="copy"></button>
 <span class="st" id="copied" role="status"></span><textarea id="manual" readonly hidden></textarea></section></main></div>
 <script type="application/json" id="data">{{DATA}}</script>
 <script>
@@ -151,8 +151,9 @@ let db = null, mode = "connecting";   // connecting, online, local, failed
 
 // --- drawing the cards (once; later changes only touch the state, never the text being typed) ---
 const fold = (kind, title, body) => `<details data-k="${kind}"><summary>${title}</summary>${body}</details>`;
+const label = s => L["src_" + s.label.toLowerCase().replace(" ", "_")];
 const option = (c, o) => `<div class="opt${o.recommended ? " rec" : ""}" data-o="${o.id}">
-<div class="head">${md(o.title)}${o.recommended ? ` <span class="lb">${L.recommended}</span>` : ""}</div><p>${md(o.text)}</p>
+<div class="head">${md(o.title)}${o.recommended ? ` <span class="lb">${L.recommended}</span>${c.sources.filter(s => !s.text).map(s => ` <bdi class="lb own">${label(s)}</bdi>`).join("")}` : ""}</div><p>${md(o.text)}</p>
 ${o.recommended ? "" : `<button type="button" data-a="accepted" data-id="${c.id}" data-option="${o.id}" aria-describedby="h-${c.id}">${L.choose}</button>`}</div>`;
 const claim = x => `<div class="claim"><div class="head">${md(x.text)} <span class="lb${x.verified ? "" : " warn"}">${x.verified ? L.verified : L.unverified}</span></div>
 ${x.means ? `<p><span class="k">${L.means}:</span> ${md(x.means)}</p>` : ""}
@@ -162,15 +163,16 @@ const code = c => c.code.diff
   : esc(c.code.text);
 function source(s) {
   const tone = s.label === "Not sure" ? " warn" : s.label === "Our choice" ? " own" : "";
-  return `<li><bdi class="lb${tone}">${esc(s.label)}</bdi> ${md(s.text)}${s.name ? `<br><small>${link(s.url, s.name)}</small>` : ""}</li>`;
+  return `<li><bdi class="lb${tone}">${label(s)}</bdi> ${md(s.text)}${s.name ? `<br><small>${link(s.url, s.name)}</small>` : ""}</li>`;
 }
 function draw(c) {
   const others = c.options.filter(o => !o.recommended), unsure = c.sources.filter(s => s.label === "Not sure").length;
+  const sources = c.sources.filter(s => s.text);   // a label without text stands beside the recommendation
   return `<article id="c-${c.id}" aria-labelledby="h-${c.id}">
 <div class="done" id="b-${c.id}" hidden></div>
 <div class="k">${L["kind_" + c.kind]} · <span class="pill" id="p-${c.id}"></span></div>
 <h2 id="h-${c.id}" tabindex="-1">${md(c.title)}</h2>
-<div class="note" id="n-${c.id}" hidden>${L.stale}</div>
+<div class="note" id="n-${c.id}" hidden></div>
 ${paras(c.context.slice(0, 1))}
 ${c.warning ? `<div class="note"><b>${L.warning}:</b> ${md(c.warning)}</div>` : ""}
 ${c.text ? `<pre class="text" dir="auto">${esc(c.text)}</pre>` : ""}
@@ -180,7 +182,7 @@ ${c.context.length > 1 ? fold("more", L.more, paras(c.context.slice(1))) : ""}
 ${c.table ? fold("table", say("table_n", {n: c.table.rows.length}), `<div class="scroll" tabindex="0"><table><thead><tr>${c.table.head.map(h => `<th scope="col">${md(h)}</th>`).join("")}</tr></thead><tbody>${c.table.rows.map(r => `<tr>${r.map(x => `<td>${md(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`) : ""}
 ${others.length ? fold("options", say("options_n", {n: others.length}), others.map(o => option(c, o)).join("")) : ""}
 ${c.code ? fold("code", md(c.code.title), `<pre tabindex="0">${code(c)}</pre>`) : ""}
-${c.sources.length ? fold("sources", say("sources_n", {n: c.sources.length}) + (unsure ? ` <bdi class="lb warn">Not sure: ${unsure}</bdi>` : ""), `<ul>${c.sources.map(source).join("")}</ul>`) : ""}
+${sources.length ? fold("sources", say("sources_n", {n: sources.length}) + (unsure ? ` <bdi class="lb warn">${L.src_not_sure}: ${unsure}</bdi>` : ""), `<ul>${sources.map(source).join("")}</ul>`) : ""}
 ${c.confirm ? `<div class="risk"><b>${L.risk}</b><ul>${c.confirm.risks.map(r => `<li>${md(r)}</li>`).join("")}</ul><label for="w-${c.id}">${L.type_word} <code>${esc(c.confirm.word)}</code></label> <button type="button" data-copy="${c.id}" aria-describedby="h-${c.id}">${L.copy_word}</button><input id="w-${c.id}" data-word="${c.id}" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false"></div>` : ""}
 <label for="t-${c.id}" class="k">${L.comment}</label>
 <textarea id="t-${c.id}" data-id="${c.id}" dir="auto"></textarea>
@@ -215,7 +217,9 @@ function paint(id) {
   if (a) $("b-" + id).innerHTML = `<span>✓ ${word}${md(picked)}</span><small>${esc(new Date(a.at).toLocaleString(L.locale, {dateStyle: "medium", timeStyle: "short"}))}</small>`;
   $("p-" + id).textContent = a ? word : L.waiting;
   $("p-" + id).className = "pill" + (status === "accepted" ? " ok" : "");
-  $("n-" + id).hidden = !(answers[id] && !a);
+  const stale = !!answers[id] && !a;
+  $("n-" + id).hidden = !stale;
+  $("n-" + id).textContent = stale ? L.stale : "";
   el.querySelectorAll("[data-a]").forEach(b => {
     const mine = b.dataset.a === status && (status !== "accepted" || (b.dataset.option || recommended(c)) === (a.option || ""));
     b.classList.toggle("on", mine);
@@ -228,7 +232,7 @@ function paint(id) {
   lock(id);
   const t = $("t-" + id);
   if (dirty[id]) note(id, L.unsaved, true);
-  else { note(id, a ? L.saved : ""); if (answers[id] && document.activeElement !== t) t.value = answers[id].comment || ""; }
+  else { note(id, a ? mode === "local" ? L.saved_local : L.saved : ""); if (answers[id] && document.activeElement !== t) t.value = answers[id].comment || ""; }
   const x = $("x-" + id);
   x.className = !a ? "" : status === "accepted" ? "done-ok" : "done-warn";
   x.firstChild.textContent = !a ? "○" : status === "accepted" ? "✓" : "✎";
@@ -240,9 +244,12 @@ function paintAll() {
   $("count").textContent = say("count", {n, total: cards.length});
   $("next").textContent = n === cards.length ? L.finish : L.next;
   $("finishL").textContent = n === cards.length ? L.none_left : say("still", {n: cards.length - n});
+  // Without a database the answers must be copied. Say it once there is something to copy.
+  $("copyHint").hidden = !(mode === "local" && n);
+  $("copyHint").textContent = mode === "local" && n ? L.copy_hint : "";
   $("pbar").style.width = 100 * n / cards.length + "%";
 }
-const setMode = m => { mode = m; $("status").textContent = m === "local" && !storageWorks ? L.local_lost : L[{failed: "read_failed"}[m] || m]; };
+const setMode = m => { mode = m; $("status").textContent = m === "local" ? storageWorks ? "" : L.local_lost : L[{failed: "read_failed"}[m] || m]; };
 
 async function save(b) {
   const id = b.dataset.id, status = b.dataset.a, c = card(id);

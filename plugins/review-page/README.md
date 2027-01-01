@@ -43,7 +43,7 @@ claude plugin marketplace remove agent-groundwork
 
 Then delete the page and its batch file.
 
-**It did not work?** [Tell us what happened](https://github.com/aymanaboghonim/agent-groundwork/issues/new?title=review-page%200.1.2%3A%20the%20example%20did%20not%20work).
+**It did not work?** [Tell us what happened](https://github.com/aymanaboghonim/agent-groundwork/issues/new?title=review-page%200.1.3%3A%20the%20example%20did%20not%20work).
 
 ## See it without an agent
 
@@ -61,6 +61,7 @@ Open `page.html` in a browser. [The same page in Arabic](examples/storage.ar.jso
 - **Nothing is approved by accident.** An answer belongs to one version of a card. If the card changes, it asks again.
 - **You see what is not proven.** A claim without evidence says "Unverified".
 - **Risky steps slow you down.** The accept button stays locked until you type the name of what changes.
+- **Answer with your voice.** In Claude, press "Speak", read your words, then save. Nothing is saved before that.
 - **Your text is safe.** What you type is kept in your browser until you save it.
 - **One page for every screen**, from a small phone to a 27 inch monitor, also turned to portrait, in English or Arabic, with five color themes.
 - **Decisions stay with the code**, as one Markdown file each, if you want that.
@@ -71,7 +72,7 @@ Open `page.html` in a browser. [The same page in Arabic](examples/storage.ar.jso
 | :-- | :-- |
 | Page as a local file | Tested in Chromium on Linux, by our automatic check. Other browsers should work |
 | Saved answers | Claude only. Tested by a person on claude.ai, 2026-12-24 |
-| Dictation | Claude only. Not tested yet in this version |
+| Dictation | Claude only. Tested by a person in Arabic on claude.ai, 2026-12-24: the words appeared. Saving a spoken comment is not tested yet |
 | The skill in Claude Code | Should work. No full run by a person yet |
 | The skill in other agents that read `SKILL.md` | Should work, with the local file |
 

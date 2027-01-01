@@ -4,6 +4,7 @@
   python3 build.py BATCH.json --out PAGE.html
 
 It stops, and writes nothing, when the batch breaks a rule.
+It warns, and still writes the page, when the page seems to say the same thing twice.
 The batch format is in references/batch-format.md.
 """
 
@@ -14,10 +15,13 @@ import json
 import re
 import sys
 import unicodedata
+from itertools import combinations
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
 LABELS = ("Standard", "Research", "Official docs", "Best practice", "Measured", "Our choice", "Not sure")
+# Two sentences are "nearly the same" when this part of the words of the shorter one is also in the other one.
+SAME_WORDS, MIN_WORDS = 0.8, 5
 NO_LINK = ("Measured", "Our choice", "Not sure")
 KINDS = ("decision", "result", "text")
 # A screenshot supports a claim but does not prove it, so it is not in this list.
@@ -150,7 +154,7 @@ def read_card(r, raw, where):
     for i, x in enumerate(r.items(raw.get("sources", []), f"{where}.sources")):
         card["sources"].append(read_source(r, x, f"{where}.sources[{i}]"))
     if kind == "decision" and not (card["options"] and card["sources"]):
-        r.bad(where, "a decision needs options and sources. A source can be 'Our choice' or 'Not sure'")
+        r.bad(where, "a decision needs options and sources. A source can be just {\"label\": \"Our choice\"}, or 'Not sure'")
     if kind == "result" and not card["claims"]:
         r.bad(where, "a result needs claims")
     if (kind == "text") != ("text" in raw):
@@ -200,12 +204,15 @@ def read_claim(r, raw, where):
 
 
 def read_source(r, raw, where):
-    raw = r.obj(raw, where, ("label", "text"), ("name", "url"))
+    raw = r.obj(raw, where, ("label",), ("text", "name", "url"))
     if raw.get("label") not in LABELS:
         r.bad(f"{where}.label", f"must be one of: {', '.join(LABELS)}")
     elif raw["label"] not in NO_LINK and not ("name" in raw and "url" in raw):
         r.bad(where, f"'{raw['label']}' needs the name of the source and its link")
-    source = {"label": raw.get("label"), "text": r.text(raw.get("text"), f"{where}.text")}
+    source = {"label": raw.get("label")}
+    # The text of the recommended option already says why we chose it, so "Our choice" can stand alone.
+    if "text" in raw or raw.get("label") != "Our choice":
+        source["text"] = r.text(raw.get("text"), f"{where}.text")
     if "name" in raw:
         source["name"] = r.text(raw["name"], f"{where}.name", prose=False)
     if "url" in raw:
@@ -253,6 +260,55 @@ def read_batch(path):
     if r.problems:
         raise BatchError("\n".join(r.problems))
     return batch
+
+
+def words(text):
+    """The words of a sentence, without the marks and letter forms that Arabic writers use differently."""
+    text = "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
+    return set(re.findall(r"\w+", text.replace("\u0640", "").replace("\u0649", "\u064a").replace("\u0629", "\u0647")))
+
+
+def numbers(text):
+    """The numbers with two digits or more: 1,200 and \u0661\u0662\u0660\u0660 are both 1200."""
+    found = re.findall(r"\d+(?:[.,\u066b\u066c]\d+)*", text)
+    digits = ("".join(str(int(c)) for c in n if c.isdigit()) for n in found)
+    return {n for n in digits if len(n) > 1}
+
+
+def places(card):
+    """What the person reads on a card, as (place, text). Exact text, code and excerpts are not ours to shorten."""
+    yield "context", " \n".join(card["context"])
+    yield "warning", card.get("warning", "")
+    yield "options", " \n".join(o["text"] for o in card["options"])
+    yield "claims", " \n".join(f"{c['text']} \n{c.get('means', '')}" for c in card["claims"])
+    yield "table", " \n".join(" ".join(row) for row in card.get("table", {}).get("rows", []))
+    yield "sources", " \n".join(s.get("text", "") for s in card["sources"])
+    yield "risks", " \n".join(card.get("confirm", {}).get("risks", []))
+
+
+def repeated(batch):
+    """Warnings about text that the person would read twice. They can be wrong, so they never stop the page."""
+    found, sentences = [], [("summary", s) for line in batch["summary"] for s in split(line)]
+    for card in batch["cards"]:
+        parts = [(place, text) for place, text in places(card) if text.strip()]
+        sentences += [(f"{card['id']}.{place}", s) for place, text in parts for s in split(text)]
+        # One number in two places is a reference. Two or more say the same facts again.
+        for (a, first), (b, second) in combinations(parts, 2):
+            both = numbers(first) & numbers(second)
+            if len(both) > 1:
+                found.append(f"{card['id']}: {a} and {b} both give {', '.join(sorted(both, key=int))}")
+    for (a, first), (b, second) in combinations(sentences, 2):
+        short, long = sorted((words(first), words(second)), key=len)
+        if len(short) >= MIN_WORDS and len(short & long) / len(short) >= SAME_WORDS:
+            found.append(f"{a} and {b} say nearly the same: \"{min(first, second, key=len)}\"")
+    risky = sum("confirm" in c for c in batch["cards"])
+    if risky > 2 and risky * 2 > len(batch["cards"]):
+        found.append(f"{risky} of {len(batch['cards'])} cards have a risk box. When most cards have one, nobody reads it")
+    return found
+
+
+def split(text):
+    return [s.strip() for s in re.split(r"(?<=[.!?\u061f\u061b;])\s+|\n", text) if s.strip()]
 
 
 def strings(value):
@@ -304,6 +360,8 @@ def main():
     Path(args.out).write_text(render(batch), encoding="utf-8")
     unverified = sum(not c["verified"] for card in batch["cards"] for c in card["claims"])
     print(f"{args.out}: {len(batch['cards'])} cards, {unverified} unverified claims")
+    for warning in repeated(batch):
+        print(f"Warning: {warning}", file=sys.stderr)
     return 0
 
 
