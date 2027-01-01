@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import io
 import json
+import math
 import os
 import random
 import re
@@ -101,8 +102,8 @@ class ExperimentTest(unittest.TestCase):
         self.root, self.out, self.tools = self.base / "repo", self.base / "out", self.base / "bin"
         for name, text in {"config/plugins.json": (ROOT / "config/plugins.json").read_text(encoding="utf-8").replace(
                                '"smoke": {', '"smoke": {"demo": {"case": "old", "grader": "g"}, '),
-                           "x/tasks.json": json.dumps(TASKS), "x/rubric.json": json.dumps(RUBRIC), "x/design.json": '{"repeats": 2}',
-                           "x/rehearsal.json": json.dumps([TASKS[0] | {"planted": PLANTED}, TASKS[1]]), "plugins/demo/.claude-plugin/plugin.json": "{}",
+                           "x/tasks.json": json.dumps(TASKS), "x/rubric.json": json.dumps(RUBRIC), "x/design.json": '{"repeats": 2, "version": "0.1.2"}',
+                           "x/rehearsal.json": json.dumps([TASKS[0] | {"planted": PLANTED}, TASKS[1]]), "plugins/demo/.claude-plugin/plugin.json": '{"version": "0.1.2"}',
                            "plugins/demo/evals/old/prompt.md": "old"}.items():
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -112,7 +113,7 @@ class ExperimentTest(unittest.TestCase):
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / name, self.root / name)
         self.tools.mkdir()
-        self.tool("google-chrome", "import sys, urllib.request\nprint(urllib.request.urlopen(sys.argv[-1]).read().decode())")
+        self.tool("google-chrome", "import sys, urllib.request\nprint('<html data-shown=\"yes\">' + urllib.request.urlopen(sys.argv[-1]).read().decode())")
 
     def tool(self, name, code):
         path = self.tools / name
@@ -175,6 +176,18 @@ class ExperimentTest(unittest.TestCase):
         words = experiment.as_shown(self.base / "p.html", problems, "p")
         self.assertEqual((words.split("\n"), problems), (["Hello", "built by code"], []))
         self.assertEqual(sorted(path.name for path in self.base.glob("*.html")), ["p.html"])
+
+    @unittest.skipUnless(shutil.which("chromium") or shutil.which("google-chrome"), "needs a browser")
+    def test_text_that_is_not_on_the_screen_gets_a_mark(self):
+        """A message for later must not count as repeated text, and the next step of a page must not get lost."""
+        (self.base / "p.html").write_text(
+            "<p>Now</p><p hidden>Later</p><div style='display:none'><p>Step 2</p></div><div style='display:contents'><p>Kept</p></div>"
+            "<details><summary>More</summary><p>Folded</p></details><select><option>One</option></select><noscript>None</noscript>", encoding="utf-8")
+        words = experiment.as_shown(self.base / "p.html", [], "p").replace("\n", " ")
+        opened, closed = judge.HIDDEN_MARKS
+        self.assertEqual(re.sub(r"\s+", " ", words), f"Now {opened}Later{closed} {opened.strip()} Step 2 {closed} Kept More Folded One")
+        for mark in judge.HIDDEN_MARKS:
+            self.assertIn(mark.strip(), judge.HIDDEN)
 
     def test_every_task_runs_in_each_round(self):
         self.run_it()
@@ -278,6 +291,17 @@ class ExperimentTest(unittest.TestCase):
         (self.root / "scripts/verdict.py").write_text("changed", encoding="utf-8")
         self.assertIn("changed after the rehearsal", self.run_it(options=options)[1])
 
+    def test_another_version_of_the_plugin_is_not_measured(self):
+        (self.root / "plugins/demo/.claude-plugin/plugin.json").write_text('{"version": "0.1.1"}', encoding="utf-8")
+        status, out = self.run_it()
+        self.assertEqual((status, self.out.exists()), (1, False))
+        self.assertIn("version 0.1.2 of the plugin, and this is 0.1.1", out)
+
+    def test_a_page_that_stops_our_script_is_named(self):
+        self.tool("google-chrome", "print('<p>words</p>')")
+        self.run_it()
+        self.assertIn("our script did not run in this page", str(self.read("about.json")["problems"]))
+
     def test_a_rehearsal_goes_all_the_way(self):
         status, out = self.run_it(options=["--rehearsal"])
         self.assertEqual(status, 0, out)
@@ -339,6 +363,27 @@ class ExperimentTest(unittest.TestCase):
             self.assertIn(hashlib.sha256((folder / f"{name}.json").read_bytes()).hexdigest(), plan)
         for criterion in rubric[8:]:
             self.assertIn(f"`{criterion['id']}`", plan)
+
+    def test_the_fourth_plan_is_complete(self):
+        folder = ROOT / "docs/experiments/review-page-4"
+        tasks, practice, rubric = (self.tasks_of("review-page-4", name) for name in ("tasks", "rehearsal", "rubric"))
+        self.assertEqual([(len(task["facts"]), len(task["decisions"]) in (3, 4, 5)) for task in tasks], [(5, True)] * 8)
+        used = {task["id"] for name in ("review-page-1", "review-page-2", "review-page-3") for file in ("tasks", "rehearsal") for task in self.tasks_of(name, file)}
+        self.assertFalse({task["id"] for task in tasks} & used)
+        for task in tasks + practice:  # P-18
+            self.assertIn("صفحة", task["request"])
+            self.assertIn("الفولدر", task["request"])
+        self.assertEqual(rubric, self.tasks_of("review-page-3", "rubric"))
+        plan = (folder / "README.md").read_text(encoding="utf-8")
+        for name in ("tasks", "rubric", "design"):
+            self.assertIn(hashlib.sha256((folder / f"{name}.json").read_bytes()).hexdigest(), plan)
+        # The sign test: by chance alone, this many wins happen in less than 5% of cases.
+        limits = json.loads((folder / "design.json").read_text(encoding="utf-8"))["limits"]
+        for different in range(1, 9):
+            chance = lambda wins: sum(math.comb(different, n) for n in range(wins, different + 1)) / 2 ** different
+            for name, most in (("tasks_higher", 0.05), ("tasks_lower", 0.15)):  # we stop a release sooner than we claim a win
+                possible = [wins for wins in range(different + 1) if chance(wins) < most]
+                self.assertEqual(limits[name].get(str(different)), min(possible, default=None))
 
     def test_the_arabic_tasks_say_the_same(self):
         """Same tasks, same facts, same numbers. Two numbers became words, because Arabic has a form for two."""

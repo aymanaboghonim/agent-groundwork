@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The last step of an experiment: open the key, count, and say what the plan says.
 
-    python3 scripts/verdict.py docs/experiments/review-page-3 RESULT_FOLDER ANSWERS_FILE
+    python3 scripts/verdict.py docs/experiments/review-page-4 RESULT_FOLDER ANSWERS_FILE
 
 RESULT_FOLDER is what scripts/experiment.py saved. ANSWERS_FILE has the marks of the second opinion for the questions of
 scripts/second_opinion.py: on each line {"id": the name in question-ids.json, "data": {"mark": "yes"}}.
@@ -95,6 +95,17 @@ def started_of(tasks, key):
     return sum(bool(side.get("skill_used")) for side in ours), len(ours)
 
 
+def compared(scores, part):
+    """In how many tasks the score of this part is higher with the plugin, lower, and equal."""
+    pairs = [(both["with"], both["without"]) for both in scores[part].values()]
+    return sum(ours > alone for ours, alone in pairs), sum(ours < alone for ours, alone in pairs), sum(ours == alone for ours, alone in pairs)
+
+
+def enough(number, other, needed):
+    """An equal task says nothing about who is better, so the sign test leaves it out. The limit is for the rest."""
+    return number >= needed.get(str(number + other), number + other + 1)
+
+
 def row_of(total, scores, started, limits):
     """The first row that fits wins, and the parts of the rubric that it is about. The plan has the words."""
     ours, alone = total["with"], total["without"]
@@ -102,10 +113,11 @@ def row_of(total, scores, started, limits):
         return 1, []
     if started < limits["started"]:
         return 2, []
-    lower = [part for part in PARTS if sum(both["with"] < both["without"] for both in scores[part].values()) >= limits["tasks_lower"]]
+    counts = {part: compared(scores, part) for part in PARTS}
+    lower = [part for part, (more, less, _) in counts.items() if enough(less, more, limits["tasks_lower"])]
     if lower or alone["traps"] - ours["traps"] >= limits["fewer_traps"] or alone["facts"] - ours["facts"] >= limits["fewer_facts"]:
         return 3, lower
-    higher = [part for part in PARTS if sum(both["with"] > both["without"] for both in scores[part].values()) >= limits["tasks_higher"]]
+    higher = [part for part, (more, less, _) in counts.items() if enough(more, less, limits["tasks_higher"])]
     return (4, higher) if higher else (5, [])
 
 
@@ -169,6 +181,8 @@ def main(arguments):
         words += " A part of the result depends on marks that the judge could not settle, so it does not count."
     started, main_runs = started_of(tasks, key)
     words += f" The plugin started in {started} of {main_runs} runs."
+    for part in PARTS:  # both, so that a win of one part never hides a loss of the other
+        words += " The score of the {} was higher in {} tasks, lower in {} and equal in {}.".format(part, *compared(scores, part))
     more = [harm for harm in ("harm_a", "harm_b") if total["with"][harm] > total["without"][harm]]
     if more:
         words += f" There was more {' and '.join(more)} with the plugin: read those results before a release."
