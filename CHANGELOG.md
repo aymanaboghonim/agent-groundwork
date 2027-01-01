@@ -13,6 +13,8 @@ The project started again under a new name, so the versions start again from 0.1
 - Quality gates in one command, `make check`, on your computer and in CI.
 - A check that blocks private names and never prints them.
 - Repo settings as code, with a weekly check.
+- The weekly check also watches the environment `evals`, which holds the Claude token.
+- The guard also asks when a command changes the guard itself, when an MCP tool merges, and before a release or a change of the repo settings.
 - A log of our own mistakes, and what stops each one.
 - An architecture page with three small pictures, and a check that keeps them complete.
 - A small docs site, built from the pages of this repo, with a review page to try.

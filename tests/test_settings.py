@@ -5,6 +5,7 @@ import datetime
 import http.server
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -26,8 +27,8 @@ class FakeGitHub:
     def __init__(self):
         self.repo = {"id": 1, **copy.deepcopy(WANT["repo"]), "topics": list(WANT["topics"])}
         self.switches = dict(WANT["switches"])
-        self.environment = {"can_admins_bypass": False}
-        self.branches = list(WANT["environment"]["branches"])
+        self.environments = {item["name"]: {"can_admins_bypass": False, "branches": list(item["branches"])}
+                             for item in WANT["environments"]}
         self.workflow = dict(WANT["actions_workflow"])
         self.rulesets = {}
         self.refuse_with = 403
@@ -66,9 +67,12 @@ class FakeGitHub:
                 return 204, None
             return 200, dict(self.workflow)
         if name.startswith("environments/"):
+            environment = self.environments.get(name.split("/")[1])
+            if environment is None:
+                return 404, "Not Found"
             if name.endswith("deployment-branch-policies"):
-                return 200, {"branch_policies": [{"name": branch} for branch in self.branches]}
-            return 200, dict(self.environment)
+                return 200, {"branch_policies": [{"name": branch} for branch in environment["branches"]]}
+            return 200, {"can_admins_bypass": environment["can_admins_bypass"]}
         if name == "rulesets":
             if method == "POST":
                 self.save(body)
@@ -149,13 +153,23 @@ class Settings(unittest.TestCase):
         self.assertIn(9, self.github.rulesets)
 
     def test_an_environment_that_is_too_open_is_found(self):
-        for change in ({"environment": {"can_admins_bypass": True}}, {"branches": ["main", "dev"]}):
-            with self.subTest(change):
-                self.github = FakeGitHub()
-                vars(self.github).update(change)
-                code, record = self.run_mode("check")
-                self.assertEqual((code, record["cause"]), (1, "settings-differ"))
-                self.assertIn("environment.", record["detail"])
+        for name in ("repo-settings", "evals"):
+            for key, value, shown in (("can_admins_bypass", True, "admins_can_bypass"), ("branches", ["main", "dev"], "branches")):
+                with self.subTest(name, key=key):
+                    self.github = FakeGitHub()
+                    self.github.environments[name][key] = value
+                    code, record = self.run_mode("check")
+                    self.assertEqual((code, record["cause"], record["detail"]), (1, "settings-differ", f"environment.{name}.{shown}"))
+
+    def test_an_environment_that_is_gone_is_not_a_pass(self):
+        del self.github.environments["evals"]
+        self.assertEqual(self.run_mode("check")[0], 1)
+
+    def test_every_environment_with_a_secret_is_watched(self):
+        """A workflow that uses an environment which is not in the file would have a key that nobody checks."""
+        used = {name for path in (ROOT / ".github/workflows").glob("*.yml") for name in
+                re.findall(r"^    environment:[ ]*([\w-]+)", path.read_text(encoding="utf-8"), flags=re.M)}
+        self.assertEqual(used, {item["name"] for item in WANT["environments"]})
 
     def test_a_dangerous_file_is_refused_in_every_mode(self):
         def change(path, value):
@@ -339,10 +353,11 @@ class SetupToken(unittest.TestCase):
         self.assertEqual((run.returncode, calls), (0, []))
 
     def test_it_matches_the_settings_file(self):
-        text = (ROOT / "scripts/setup-token.sh").read_text(encoding="utf-8")
-        for part in (f'ENVIRONMENT="{WANT["environment"]["name"]}"', f'SECRET="{WANT["environment"]["secret"]}"',
-                     f'BRANCH="{WANT["environment"]["branches"][0]}"', f'DAYS={WANT["token"]["days"]}\n'):
-            self.assertIn(part, text)
+        for script, item in zip(("setup-token.sh", "setup-evals.sh"), WANT["environments"], strict=True):
+            text = (ROOT / "scripts" / script).read_text(encoding="utf-8")
+            for part in (f'ENVIRONMENT="{item["name"]}"', f'SECRET="{item["secret"]}"', f'BRANCH="{item["branches"][0]}"'):
+                self.assertIn(part, text)
+        self.assertIn(f'DAYS={WANT["token"]["days"]}\n', (ROOT / "scripts/setup-token.sh").read_text(encoding="utf-8"))
 
 
 class RequiredChecks(unittest.TestCase):

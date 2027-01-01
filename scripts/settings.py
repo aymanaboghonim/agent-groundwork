@@ -50,7 +50,7 @@ CAUSES = {
                        "Fix config/repo-settings.json in a pull request. If the change is really wanted, do it by hand."),
     "settings-differ": ("THE SETTINGS: GitHub is not equal to the file, and the token is fine",
                         "If the change on GitHub is wanted, put it in the file. If not, start the workflow with 'apply'. "
-                        "Two things are for a person: remove an extra ruleset, and change the rules of the environment."),
+                        "Two things are for a person: remove an extra ruleset, and change the rules of an environment."),
     "script": ("OUR SCRIPT: an error that we did not expect",
                "Open an issue with the text below."),
 }
@@ -131,7 +131,7 @@ def dangers(want):
 
 
 def read_environment(github, want):
-    """Who can use the settings token. GitHub does not document the bypass field, so it may be absent."""
+    """Who can use the secret of an environment. GitHub does not document the bypass field, so it may be absent."""
     path = f"/environments/{want['name']}"
     status, body = github.call("GET", path)
     listed_status, listed = github.call("GET", f"{path}/deployment-branch-policies?per_page=100")
@@ -156,7 +156,7 @@ def read(github, want):
             now["switches"][name] = status == 204
         else:
             now["switches"][name] = UNREADABLE
-    now["environment"] = read_environment(github, want["environment"])
+    now["environments"] = {item["name"]: read_environment(github, item) for item in want["environments"]}
     status, body = github.call("GET", "/actions/permissions/workflow")
     now["actions_workflow"] = {
         key: body.get(key, UNREADABLE) if status == 200 else UNREADABLE
@@ -196,8 +196,9 @@ def compare(want, now):
     for part in ("repo", "switches", "actions_workflow"):
         rows += [(f"{part}.{key}", now[part][key], value)
                  for key, value in want[part].items() if differs(value, now[part][key])]
-    rows += [(f"environment.{key}", now["environment"][key], want["environment"][key])
-             for key in ("branches", "admins_can_bypass") if differs(want["environment"][key], now["environment"][key])]
+    rows += [(f"environment.{item['name']}.{key}", now["environments"][item["name"]][key], item[key])
+             for item in want["environments"] for key in ("branches", "admins_can_bypass")
+             if differs(item[key], now["environments"][item["name"]][key])]
     if sorted(want["topics"]) != now["topics"]:
         rows.append(("topics", now["topics"], sorted(want["topics"])))
     names = {rule["name"] for rule in want["rulesets"]}
