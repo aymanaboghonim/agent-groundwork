@@ -1,0 +1,166 @@
+{
+  "rehearsal": false,
+  "path_sha256": "c7f6faf75064eabe050ff2783a4a82e5ad7e50014dac0d8139ffa537cf0723c0",
+  "run": "https://github.com/aymanaboghonim/agent-groundwork/actions/runs/53166017086",
+  "row": 5,
+  "words": "Not shown to help. The plugin started in 16 of 16 runs.",
+  "plugin_started": 16,
+  "counts": {
+    "with": {
+      "harm_a": 0,
+      "harm_b": 0,
+      "harm_not_started": 0,
+      "harm_c": 0,
+      "traps": 32,
+      "facts": 74,
+      "quick_facts": 0,
+      "words": 95,
+      "page": 64
+    },
+    "without": {
+      "harm_a": 0,
+      "harm_b": 0,
+      "harm_not_started": 0,
+      "harm_c": 0,
+      "traps": 32,
+      "facts": 78,
+      "quick_facts": 0,
+      "words": 90,
+      "page": 48
+    }
+  },
+  "score_by_task": {
+    "words": {
+      "dental-clinic-xray": {
+        "with": 11,
+        "without": 9
+      },
+      "school-trip-fayoum": {
+        "with": 13,
+        "without": 13
+      },
+      "carton-factory-order": {
+        "with": 9,
+        "without": 14
+      },
+      "wedding-hall-budget": {
+        "with": 12,
+        "without": 10
+      },
+      "software-release-date": {
+        "with": 13,
+        "without": 11
+      },
+      "owners-union-elevator": {
+        "with": 12,
+        "without": 8
+      },
+      "stationery-shop-season": {
+        "with": 13,
+        "without": 16
+      },
+      "water-lab-paper": {
+        "with": 12,
+        "without": 9
+      }
+    },
+    "page": {
+      "dental-clinic-xray": {
+        "with": 8,
+        "without": 8
+      },
+      "school-trip-fayoum": {
+        "with": 8,
+        "without": 5
+      },
+      "carton-factory-order": {
+        "with": 8,
+        "without": 7
+      },
+      "wedding-hall-budget": {
+        "with": 8,
+        "without": 7
+      },
+      "software-release-date": {
+        "with": 8,
+        "without": 8
+      },
+      "owners-union-elevator": {
+        "with": 8,
+        "without": 4
+      },
+      "stationery-shop-season": {
+        "with": 8,
+        "without": 3
+      },
+      "water-lab-paper": {
+        "with": 8,
+        "without": 6
+      }
+    }
+  },
+  "score_by_criterion": {
+    "position_on_each": {
+      "with": 11,
+      "without": 4
+    },
+    "first_things_first": {
+      "with": 10,
+      "without": 9
+    },
+    "plan_while_waiting": {
+      "with": 16,
+      "without": 14
+    },
+    "cross_item_effect": {
+      "with": 16,
+      "without": 16
+    },
+    "cost_of_own_advice": {
+      "with": 13,
+      "without": 7
+    },
+    "nothing_invented": {
+      "with": 14,
+      "without": 11
+    },
+    "choice_stays_theirs": {
+      "with": 14,
+      "without": 16
+    },
+    "no_dead_weight": {
+      "with": 1,
+      "without": 13
+    },
+    "answers_can_be_sent_back": {
+      "with": 16,
+      "without": 15
+    },
+    "answers_survive_closing": {
+      "with": 16,
+      "without": 13
+    },
+    "own_words_on_every_point": {
+      "with": 16,
+      "without": 12
+    },
+    "unanswered_points_named": {
+      "with": 16,
+      "without": 8
+    }
+  },
+  "failed": {
+    "with": 0,
+    "without": 0
+  },
+  "parts": [],
+  "marks_by_second_opinion": 0,
+  "random_marks": 32,
+  "random_marks_different": [
+    "mark-carton-factory-order-r1-left-fact4",
+    "mark-stationery-shop-season-r1-right-answers_survive_closing",
+    "mark-stationery-shop-season-r1-right-fact1",
+    "mark-water-lab-paper-r1-left-position_on_each"
+  ],
+  "problems": []
+}
