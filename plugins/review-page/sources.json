@@ -14,6 +14,7 @@
     {"id": "R7", "label": "Our choice", "why": "We once had a page that looked ready but could not save.", "reviewed": "2026-12-24"},
     {"id": "R8", "label": "Our choice", "why": "Everyone who can open a page can read all the data in it.", "reviewed": "2026-12-24"},
     {"id": "R9", "label": "Best practice", "why": "Simple, clear words help people understand. Putting the request first is our choice.", "source": "Digital.gov Plain Language Guide: Short and simple", "url": "https://digital.gov/guides/plain-language/principles/short-simple", "reviewed": "2026-12-24"},
-    {"id": "R10", "label": "Standard", "why": "Content reflows at a width of 320 CSS pixels, and text contrast is at least 4.5 to 1. Our buttons are 44 pixels high; the standard asks for 24.", "source": "WCAG 2.2, criteria 1.4.3, 1.4.10 and 2.5.8", "url": "https://www.w3.org/TR/WCAG22/", "reviewed": "2026-12-24"}
+    {"id": "R10", "label": "Standard", "why": "Content reflows at a width of 320 CSS pixels, and text contrast is at least 4.5 to 1. Our buttons are 44 pixels high; the standard asks for 24.", "source": "WCAG 2.2, criteria 1.4.3, 1.4.10 and 2.5.8", "url": "https://www.w3.org/TR/WCAG22/", "reviewed": "2026-12-24"},
+    {"id": "R11", "label": "Measured", "why": "In our experiment 3, 15 of 16 results made with this skill had at least two passages that the person could lose, against 3 of 16 without it. A model gave the marks.", "source": "Experiment 3", "url": "https://github.com/aymanaboghonim/agent-groundwork/tree/main/docs/experiments/review-page-3", "reviewed": "2027-01-01"}
   ]
 }

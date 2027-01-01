@@ -75,7 +75,7 @@ def record(batch, card, answer):
     lines += ["## Sources", ""]
     for s in card["sources"]:
         name = f" [{s['name']}]({s['url']})" if s.get("url") else f" {s['name']}" if s.get("name") else ""
-        lines.append(f"- {s['label']}: {s['text']}{name}")
+        lines.append(f"- {s['label']}" + (f": {s['text']}{name}" if "text" in s else ""))
     return "\n".join(lines) + "\n"
 
 

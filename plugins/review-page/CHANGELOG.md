@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.3
+
+- Each fact goes in one place. The build script warns when two places on the page seem to say the same, or when most cards have a risk box.
+- The skill now says to check that no fact of the person is missing before the page is built.
+- "Our choice" needs no text of its own. It shows beside the recommendation.
+- Notes such as "copy your answers" or "this card changed" are on the page only when they apply.
+- The skill says what counts as real risk.
+- On Arabic pages, the source labels are in Arabic and dates use the same digits as the rest of the page.
+
 ## 0.1.2
 
 - When a browser is installed but cannot start, the browser check says "NOT CHECKED" with exit code 3. It used to report a broken page.

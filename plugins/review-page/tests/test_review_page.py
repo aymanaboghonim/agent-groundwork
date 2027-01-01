@@ -96,6 +96,48 @@ class Batch(Case):
         self.assertEqual([c["verified"] for c in claims], [False, False])
         self.assertEqual([c["verified"] for c in build.read_batch(self.batch())["cards"][1]["claims"]], [True, False])
 
+    def warnings(self, change=None, base=GOOD):
+        return "\n".join(build.repeated(build.read_batch(self.batch(change, base))))
+
+    def test_repeated_text_is_named(self):
+        card = lambda raw: raw["cards"][0]  # noqa: E731
+        prices = {"head": ["Plan", "Price"], "rows": [["Small", "1,500"], ["Large", "2,750"]]}
+        says = [
+            ("database.warning and database.sources say nearly the same", GOOD,
+             lambda r: card(r)["sources"].append({"label": "Our choice", "text": "Two programs that write at the same moment must wait for each other."})),
+            ("summary and database.context say nearly the same", GOOD, lambda r: r["summary"].append("The notes app has one user per computer.")),
+            ("database: context and table both give 1500, 2750", GOOD,
+             lambda r: (card(r)["context"].append("Small costs \u0661\u066c\u0665\u0660\u0660 and large 2750."), card(r).update(table=prices))),
+            ("database.context and database.sources say nearly the same", ARABIC,
+             lambda r: card(r)["sources"].append({"label": "Our choice", "text": "لان التطبيق لمستخدم واحد على كل جهاز."})),
+            ("3 of 3 cards have a risk box", GOOD, lambda r: [c.update(confirm={"word": "x", "risks": [f"Loss {c['id']}."]}) for c in r["cards"]]),
+        ]
+        for message, base, change in says:
+            with self.subTest(message):
+                self.assertIn(message, self.warnings(change, base))
+
+    def test_different_facts_get_no_warning(self):
+        for base in (GOOD, ARABIC):
+            self.assertEqual(self.warnings(base=base), "")
+        # One number in two places is a reference, and exact text or a log line is never counted.
+        self.assertEqual(self.warnings(lambda r: r["cards"][0].update(warning="After 100,000 notes, ask us again.")), "")
+        self.assertEqual(self.warnings(lambda r: r["cards"][2].update(text={"text": r["cards"][2]["context"][0]})), "")
+
+    def test_a_warning_does_not_stop_the_page(self):
+        path = self.batch(lambda r: r["summary"].append("The notes app has one user per computer."))
+        done = subprocess.run([sys.executable, str(SKILL / "scripts" / "build.py"), str(path), "--out", str(self.folder / "p.html")],
+                              capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0)
+        self.assertIn("Warning: summary and database.context", done.stderr)
+        self.assertTrue((self.folder / "p.html").is_file())
+
+    def test_only_our_choice_can_stand_alone(self):
+        alone = lambda label: lambda r: r["cards"][0].update(sources=[{"label": label}])  # noqa: E731
+        batch = build.read_batch(self.batch(alone("Our choice")))
+        self.assertEqual(batch["cards"][0]["sources"], [{"label": "Our choice"}])
+        self.assertIn("- Our choice\n", answers.record(batch, batch["cards"][0], {"option": "sqlite"}))
+        self.refused("must be text", alone("Not sure"))
+
 
 class Page(Case):
     def test_text_never_becomes_markup(self):
@@ -110,10 +152,10 @@ class Page(Case):
 
     def test_labels_are_complete_and_in_one_language(self):
         used = set(re.findall(r"\bL\.(\w+)|say\(\"(\w+)\"", (SKILL / "templates" / "page.html").read_text(encoding="utf-8")))
-        used = {a or b for a, b in used}
+        used = {a or b for a, b in used} | {"src_" + x.lower().replace(" ", "_") for x in build.LABELS}
         for lang, labels in LABELS.items():
             self.assertEqual(set(labels), set(LABELS["en"]), lang)
-            self.assertLessEqual(used, set(labels), lang)
+            self.assertLessEqual(used - {"src_"}, set(labels), lang)
         for key, value in LABELS["en"].items():
             self.assertNotRegex(value, r"[\u0600-\u06ff]", key)
         for key, value in LABELS["ar"].items():
@@ -236,10 +278,11 @@ class Browser(Case):
         super().setUp()
         self.assertTrue(BROWSER, "CI needs a browser for these tests")
 
-    def run_page(self, script, start=None, change=None):
+    def run_page(self, script, start=None, change=None, base=GOOD, local=False):
         """Open the page with the stand-in database, run the script, and return what it returns."""
-        page = build.render(build.read_batch(self.batch(change)))
-        page = page.replace("<head>", "<head>" + FAKE.replace("START", json.dumps(start or {})), 1)
+        page = build.render(build.read_batch(self.batch(change, base)))
+        if not local:
+            page = page.replace("<head>", "<head>" + FAKE.replace("START", json.dumps(start or {})), 1)
         page = page.replace("</body>", """<script>(async () => {
 const $$ = q => document.querySelector(q), wait = () => new Promise(r => setTimeout(r, 30));
 const type = (q, v) => { $$(q).value = v; $$(q).dispatchEvent(new Event("input", {bubbles: true})); };
@@ -283,6 +326,34 @@ document.body.innerHTML = "<pre id='out'></pre>"; $$("#out").textContent = JSON.
         out = self.run_page('await wait(); tell(docs()); return {note: !$$("#n-database").hidden, count: $$("#count").textContent};',
                             {"database": old, "unknown-card": old})
         self.assertEqual(out, {"note": True, "count": "0 of 3 answered"})
+
+    def test_notes_are_on_the_page_only_when_they_apply(self):
+        script = """await wait();
+            const shown = () => document.body.innerText, before = shown(), stale = $$("#n-database").textContent;
+            MODE
+            $$("#c-database [data-main]").click(); await wait();
+            return {before, stale, after: shown()};"""
+        hint, saved = LABELS["en"]["copy_hint"], LABELS["en"]["saved_local"]
+        out = self.run_page(script.replace("MODE", "tell(docs());"))
+        self.assertEqual(out["stale"], "")
+        self.assertNotIn(hint, out["after"])     # saved for the agent, so there is nothing to copy
+        out = self.run_page(script.replace("MODE", ""), local=True)
+        self.assertNotIn(hint, out["before"])
+        self.assertIn(hint, out["after"])
+        self.assertIn(saved, out["after"])
+
+    def test_our_choice_alone_stands_beside_the_recommendation(self):
+        out = self.run_page("""await wait(); return {head: $$("#c-database .opt.rec .head").textContent, fold: !!$$("#c-database [data-k=sources]")};""",
+                            change=lambda r: r["cards"][0].update(sources=[{"label": "Our choice"}]))
+        self.assertEqual((out["head"].split(), out["fold"]), (["SQLite", "Recommended", "Our", "choice"], False))
+
+    def test_an_arabic_page_has_arabic_labels_and_one_kind_of_digits(self):
+        out = self.run_page("""await wait(); tell(docs()); $$("#c-database [data-main]").click(); await wait();
+            return {sources: $$("#c-database [data-k=sources]").textContent, date: $$("#b-database small").textContent};""", base=ARABIC)
+        self.assertIn(LABELS["ar"]["src_not_sure"], out["sources"])
+        self.assertNotIn("Not sure", out["sources"])
+        self.assertRegex(out["date"], r"[0-9]")
+        self.assertNotRegex(out["date"], r"[\u0660-\u0669]")
 
     def test_a_risky_card_needs_its_word(self):
         out = self.run_page("""await wait(); tell(docs());
