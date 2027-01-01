@@ -8,10 +8,10 @@ on:
       experiment:
         description: The folder in docs/experiments/
         type: choice
-        options: [review-page-2]
+        options: [review-page-3]
         required: true
       mode:
-        description: A rehearsal takes two practice tasks through the whole path. The real run needs one.
+        description: A rehearsal takes a practice task through the whole path. The real run needs one.
         type: choice
         options: [rehearsal, real]
         default: rehearsal
@@ -33,7 +33,7 @@ jobs:
     name: experiment
     if: github.ref == 'refs/heads/main' && github.repository == 'aymanaboghonim/agent-groundwork'
     runs-on: ubuntu-24.04
-    timeout-minutes: 90 # 16 runs, and the ones that broke again
+    timeout-minutes: 120 # 2 rounds of 16 runs, at most 50 minutes each, then the judge
     environment: evals # only main can read its secret
     outputs:
       saved: ${{ steps.saved.outputs.saved }}
@@ -79,11 +79,11 @@ jobs:
         run: |
           if [ "$MODE" = real ]; then options=(--rehearsed "$RUNNER_TEMP/verdict.json"); else options=(--rehearsal); fi
           python3 scripts/experiment.py "docs/experiments/$EXPERIMENT" "${EXPERIMENT%-*}" "$RUNNER_TEMP/experiment" "${options[@]}"
-      - name: Build the page for the person
+      - name: Write the questions for the second opinion
         if: ${{ !cancelled() }}
         env:
           EXPERIMENT: ${{ inputs.experiment }}
-        run: python3 scripts/experiment_page.py "docs/experiments/$EXPERIMENT" "$RUNNER_TEMP/experiment"
+        run: python3 scripts/second_opinion.py "docs/experiments/$EXPERIMENT" "$RUNNER_TEMP/experiment"
       - name: Is there something to save?
         id: saved
         if: always()
