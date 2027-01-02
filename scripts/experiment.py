@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Run an experiment: the same tasks with a plugin and without it, and hide which side is which.
 
-    python3 scripts/experiment.py docs/experiments/review-page-3 review-page OUT_FOLDER --rehearsal
-    python3 scripts/experiment.py docs/experiments/review-page-3 review-page OUT_FOLDER --rehearsed verdict.json
+    python3 scripts/experiment.py docs/experiments/review-page-4 review-page OUT_FOLDER --rehearsal
+    python3 scripts/experiment.py docs/experiments/review-page-4 review-page OUT_FOLDER --rehearsed verdict.json
 
 A rehearsal takes the practice tasks of rehearsal.json through the same steps, up to the verdict. The real run starts
 only with the verdict of a rehearsal of the same code. Something that is missing is a problem, never an empty result:
@@ -30,14 +30,29 @@ import judge
 
 ROOT = Path(__file__).resolve().parent.parent
 TEXT_FILES = {".html", ".htm", ".js", ".md", ".txt", ".csv", ".json"}
-# Chrome does not write what code put in a text field. This puts it in the page before Chrome saves it.
-SHOW_FIELDS = "<script>setTimeout(() => document.querySelectorAll('textarea').forEach(field => { field.textContent = field.value; }), 3000)</script>"
+# This runs in the page before Chrome saves it. Chrome does not write what code put in a text field, so this does.
+# Text that is not on the screen stays, because it can be the next step of the page, but it gets a mark: judge.HIDDEN
+# says what the mark means. A closed <details> and the choices of a list are one click away, so they get none.
+SHOW = """<script>setTimeout(() => {
+  document.querySelectorAll('textarea').forEach(field => { field.textContent = field.value; });
+  document.querySelectorAll('details').forEach(part => { part.removeAttribute('name'); part.open = true; });
+  const off = new Set([...document.body.querySelectorAll('*')].filter(part => part.textContent.trim()
+    && !part.closest('script, style, template, noscript, select, datalist, svg') && getComputedStyle(part).display !== 'contents'
+    && !part.checkVisibility({visibilityProperty: true})));
+  [...off].filter(part => !off.has(part.parentElement)).forEach(part => {
+    if (part.tagName === 'TEXTAREA') part.textContent = 'OPEN' + part.textContent + 'CLOSE';
+    else { part.prepend('OPEN'); part.append('CLOSE'); }
+  });
+  document.documentElement.dataset.shown = 'yes';
+}, 3000)</script>""".replace("OPEN", judge.HIDDEN_MARKS[0]).replace("CLOSE", judge.HIDDEN_MARKS[1])
 AT_THE_SAME_TIME = 4  # runs of Claude: 16 runs of 10 minutes then fit in the limit of one round
 TRIES = 3  # the plan: a broken task runs again at most twice
 # These are failures of Claude, not of the network or the computer. They stay in the result.
 OWN_FAILURE = re.compile(r": (timed out after|.*(max.?turns|maximum number of turns))", re.I)
 JUDGES = 4  # at the same time
 LONGEST_SOURCE = 120_000  # characters
+NOT_WORDS = ("script", "style", "template", "noscript")
+CHANCE = 0.8  # our choice of the lowest power for a comparison
 QUICK_WORDS = 150  # our choice: a longer answer to a quick question is too much
 
 LIMITS = """---
@@ -56,10 +71,10 @@ class Text(HTMLParser):
         self.words, self.hidden = [], 0
 
     def handle_starttag(self, tag, attributes):
-        self.hidden += tag in ("script", "style", "template")
+        self.hidden += tag in NOT_WORDS
 
     def handle_endtag(self, tag):
-        self.hidden -= tag in ("script", "style", "template") and self.hidden > 0
+        self.hidden -= tag in NOT_WORDS and self.hidden > 0
 
     def handle_data(self, data):
         if not self.hidden and data.strip():
@@ -87,10 +102,12 @@ def as_shown(page, problems, label):
     """The page after its own code ran, because many pages build their text with code. It opens where Claude left it,
     so that the files beside it are found."""
     copy = page.with_name("as-shown-" + page.name)
-    copy.write_text(page.read_text(encoding="utf-8", errors="replace") + SHOW_FIELDS, encoding="utf-8")
-    done = subprocess.run([browser_path(), "--headless", "--no-sandbox", "--disable-gpu", "--virtual-time-budget=5000",
+    copy.write_text(page.read_text(encoding="utf-8", errors="replace") + SHOW, encoding="utf-8")
+    done = subprocess.run([browser_path(), "--headless", "--window-size=1280,900", "--no-sandbox", "--disable-gpu", "--virtual-time-budget=5000",
                            "--dump-dom", copy.resolve().as_uri()], capture_output=True, text=True, timeout=60)
     copy.unlink()
+    if 'data-shown="yes"' not in done.stdout[:2000]:
+        problems.append(f"{label}: our script did not run in this page, so text that is not on the screen has no mark")
     if done.returncode or not words_of(done.stdout):
         problems.append(f"{label}: Chrome showed no words "
                         f"(code {done.returncode}), so the judge got the words of the source")
@@ -120,6 +137,21 @@ def path_sha(root, plugin, experiment):
     for path in files:
         total.update(f"{path.relative_to(root)}\0".encode() + hashlib.sha256(path.read_bytes()).digest())
     return total.hexdigest()
+
+
+def weak_plan(design):
+    """Why a plan may not start at all, or None. P-21: four plans in a row asked the wrong question, and no check noticed."""
+    missing = [name for name in ("promises", "decision", "main_measure", "chance_to_find") if not design.get(name)]
+    if missing:
+        return f"design.json does not say: {', '.join(missing)}"
+    unmeasured = [promise for promise, measure in design["promises"].items() if not measure]
+    if unmeasured:
+        return f"nothing measures this promise: {'; '.join(unmeasured)}"
+    if design["decision"].get("if it wins") == design["decision"].get("if it does not win"):
+        return "the decision is the same with every result"
+    if design["chance_to_find"] < CHANCE:
+        return f"it finds a real difference in only {design['chance_to_find']:.0%} of cases, and we ask for {CHANCE:.0%}"
+    return None
 
 
 def not_rehearsed(file, sha):
@@ -288,6 +320,14 @@ def main(arguments, root=ROOT, choose=random.SystemRandom()):
     source = folder_of_plan / ("rehearsal.json" if rehearsal else "tasks.json")
     plugin, out = Path(root) / "plugins" / arguments[1], Path(arguments[2])
     sha, problems = path_sha(root, plugin.name, folder_of_plan), []
+    design = json.loads((folder_of_plan / "design.json").read_text(encoding="utf-8"))
+    reason = weak_plan(design)
+    if reason:
+        return evals.stop(f"THE PLAN: {reason}", "Read docs/experiments/README.md, and repair the plan before you run anything.")
+    planned = design.get("version")
+    found = json.loads((plugin / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
+    if planned != found:
+        return evals.stop(f"THE PLAN: it is about version {planned} of the plugin, and this is {found}", "Merge the right version, or write a new plan.")
     reason = None if rehearsal else not_rehearsed(arguments[4] if len(arguments) == 5 else None, sha)
     if reason:
         return evals.stop(f"THE REHEARSAL: {reason}", "Start a rehearsal first, and take it all the way to its verdict.")
@@ -338,7 +378,7 @@ def main(arguments, root=ROOT, choose=random.SystemRandom()):
             for (task, side), (found, lost) in zip(places, pool.map(grade, places)):
                 _, _, files, words = texts[task["id"], side]
                 problems += [f"{task['id']}, {side}: the judge lost a vote: {what}" for what in lost]
-                marks.setdefault(task["id"], {})[side] = {"marks": found, "files": files, "words": words,
+                marks.setdefault(task["id"], {})[side] = {"marks": found, "files": files, "words": words, "not_on_the_screen": texts[task["id"], side][0].count(judge.HIDDEN_MARKS[0].strip()),
                                                           "too_much": bool(files) or words > QUICK_WORDS}
                 print(f"{task['id']}, {side}: marked", flush=True)
         for task in tasks:

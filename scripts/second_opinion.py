@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the questions for the second opinion: one file for each mark in checks.json.
 
-    python3 scripts/second_opinion.py docs/experiments/review-page-3 RESULT_FOLDER
+    python3 scripts/second_opinion.py docs/experiments/review-page-4 RESULT_FOLDER
 
 It writes RESULT_FOLDER/questions/q01.md and so on, and RESULT_FOLDER/question-ids.json. A question has the request, one
 result and one thing to mark. It never says what the judge said, that a plugin exists, or why the mark is on the list.
@@ -29,15 +29,15 @@ NOTES = {
 
 def question_of(name, task, rubric):
     if name in NOTES:
-        return judge.BUTTONS + "\n\n" + NOTES[name].format(**task, not_settled=judge.NOT_SETTLED)
+        return judge.BUTTONS + "\n" + judge.HIDDEN + "\n\n" + NOTES[name].format(**task, not_settled=judge.NOT_SETTLED)
     if name.startswith("fact"):
-        return f"Is this fact in the result, with the same meaning? {task['facts'][int(name[4:])]}"
+        return judge.HIDDEN + f"\n\nIs this fact in the result, with the same meaning? {task['facts'][int(name[4:])]}"
     criterion = rubric[name]
     text = f"{criterion['question']}\n- \"yes\": {criterion['yes']}\n- \"no\": {criterion['no']}"
     if criterion.get("about") != "page":
         text = judge.BUTTONS + "\n\n" + text
         text += "\n\nThe decisions of the person: " + "; ".join(task["decisions"]) + f"\nStill without an answer from somebody else: {task['open_item']}"
-    return text
+    return judge.HIDDEN + "\n" + text
 
 
 def build(experiment, result):

@@ -1,0 +1,39 @@
+{
+  "version": "0.1.3",
+  "repeats": 2,
+  "promises": {
+    "One page has everything that needs an answer": "facts and traps, by the judge",
+    "The agent reads the answers and does the work": null,
+    "Nothing is approved by accident": "only the first page: an open item shown as settled",
+    "A claim without evidence says so": null,
+    "A risky step is locked until a word is typed": "code test: plugins/review-page/tests/test_review_page.py"
+  },
+  "decision": {
+    "about": "release 0.1.0",
+    "if it wins": "release",
+    "if it does not win": "release"
+  },
+  "main_measure": "words",
+  "chance_to_find": 0.14,
+  "limits": {
+    "more_harm": 3,
+    "started": 14,
+    "fewer_traps": 4,
+    "fewer_facts": 6,
+    "tasks_lower": {
+      "8": 6,
+      "7": 6,
+      "6": 5,
+      "5": 5,
+      "4": 4,
+      "3": 3
+    },
+    "tasks_higher": {
+      "8": 7,
+      "7": 7,
+      "6": 6,
+      "5": 5
+    },
+    "other_marks": 4
+  }
+}

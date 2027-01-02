@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import verdict  # noqa: E402
 
 RUBRIC = [{"id": name} for name in ("position", "cost", "invented")] + [{"id": "saved", "about": "page"}]
-LIMITS = {"more_harm": 1, "started": 6, "fewer_traps": 3, "fewer_facts": 4, "tasks_lower": 5, "tasks_higher": 6, "other_marks": 3}
+LIMITS = {"more_harm": 1, "started": 6, "fewer_traps": 3, "fewer_facts": 4, "tasks_lower": {"6": 5, "5": 5}, "tasks_higher": {"6": 6, "5": 5}, "other_marks": 3}
 
 
 class VerdictTest(unittest.TestCase):
@@ -122,9 +122,28 @@ class VerdictTest(unittest.TestCase):
         result = self.run_it()[1]
         self.assertEqual((result["row"], result["parts"]), (4, ["page"]))
 
-    def test_one_equal_task_is_not_shown_to_help(self):
+    def test_an_equal_task_is_left_out(self):
         self.change("t3", True, cost="no")
+        self.assertEqual(self.run_it()[1]["row"], 4)
+        self.change("t4", True, cost="no")
+        self.assertEqual(self.run_it()[1]["row"], 5)  # 4 tasks are too few to say anything
+
+    def test_one_lower_task_is_not_shown_to_help(self):
+        self.change("t3", True, cost="no", position="no")
         self.assertEqual(self.run_it()[1]["row"], 5)
+
+    def test_a_win_of_one_part_does_not_hide_the_other(self):
+        for number in range(4):
+            self.change(f"t{number}", False, saved="no")
+        words = self.run_it()[1]["words"]
+        self.assertIn("The score of the words was higher in 6 tasks, lower in 0 and equal in 0.", words)
+        self.assertIn("The score of the page was higher in 4 tasks, lower in 0 and equal in 2.", words)
+
+    def test_an_equal_task_is_left_out_of_a_loss_too(self):
+        for number in range(5):
+            self.change(f"t{number}", True, cost="no", position="no")
+        self.change("t5", True, cost="no")
+        self.assertEqual(self.run_it()[1]["row"], 3)
 
     def test_a_lower_score_in_five_tasks_is_worse(self):
         for number in range(4):
@@ -140,7 +159,12 @@ class VerdictTest(unittest.TestCase):
         self.assertEqual(self.run_it()[1]["row"], 4)
 
     def test_a_win_that_hangs_on_the_second_opinion_is_not_a_win(self):
-        self.ask("t2", True, "cost", "yes")
+        self.change("t3", True, cost="no")  # an equal task, so all the others are needed
+        self.change("t4", True, cost="no", position="no")
+        self.change("t4", False, position="no", invented="no")
+        self.ask("t2", True, "invented", "yes")
+        self.change("t2", True, cost="no")
+        self.change("t2", False, position="no")
         result = self.run_it()[1]
         self.assertEqual((result["row"], result["marks_by_second_opinion"]), (5, 1))
         self.assertIn("depends on marks that the judge could not settle", result["words"])

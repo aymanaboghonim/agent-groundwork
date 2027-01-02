@@ -110,6 +110,23 @@ class Files(unittest.TestCase):
         self.assertTrue(check.check_pitfalls(self.root, CONFIG))
 
 
+class SecretsScan(unittest.TestCase):
+    def test_a_false_alarm_is_excused_only_in_one_exact_place(self):
+        lines = (ROOT / ".gitleaksignore").read_text(encoding="utf-8").splitlines()
+        for line in [line for line in lines if line.strip() and not line.startswith("#")]:
+            self.assertRegex(line, r"^[0-9a-f]{40}:[^:*]+:[a-z0-9-]+:[0-9]+$")
+
+
+class Clean(unittest.TestCase):
+    def test_what_looks_like_a_secret_is_taken_out_before_it_is_saved(self):
+        """P-20: the name of saved answers in a page of a result stopped the checks of every pull request."""
+        with tempfile.TemporaryDirectory() as folder:
+            page = Path(folder) / "page.html"
+            page.write_text("const KEY" + "='carton-sep-2027';\nlocalStorage.getItem(KEY)", encoding="utf-8")
+            done = subprocess.run([ROOT / "scripts/secrets-scan.sh", "clean", folder], capture_output=True, text=True, timeout=180)
+            self.assertEqual((done.returncode, page.read_text(encoding="utf-8")), (0, "const KEY='TAKEN-OUT';\nlocalStorage.getItem(KEY)"), done.stderr)
+
+
 class PullRequest(unittest.TestCase):
     def problems(self, **changes):
         pull = copy.deepcopy(PULL)
