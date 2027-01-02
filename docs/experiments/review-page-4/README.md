@@ -1,6 +1,25 @@
 # Experiment 4: does the page help after the text was made shorter?
 
-Status: **not started**. This plan was written on 2027-01-01, before any result of it.
+Status: **stopped before it ran, on 2027-01-01**. The owner asked if the design was right at all. It was not. The plan below stays as we wrote it, so that others can learn from it.
+
+## Why we stopped it
+
+An independent agent and the session that built the experiment looked at the design apart from each other. Both found this:
+
+| What the plugin promises | Does this plan measure it? |
+| :-- | :-- |
+| One page has everything that needs an answer | Partly: facts and traps |
+| The agent reads the answers and does the work | **No** |
+| Nothing is approved by accident | Partly: only on the first page, before any answer |
+| A claim without evidence says so | No |
+| A risky step is locked until a word is typed | No. A test of the code checks it |
+
+- **The main promise was never tested**, in any of our four plans. No run gave answers back to the agent.
+- **The page score is almost decided in advance.** The page comes from a fixed template, and it got 64 of 64. That belongs in a test of the code.
+- **The words part is too small.** With a difference as big as in experiment 3, this plan finds it in about 14% of cases. 80 tasks would be needed for about 88%. [scripts/power.py](../../../scripts/power.py) computes this from the result of experiment 3.
+- **The result changes no decision.** "Scored higher" and "not shown to help" both allow the release.
+
+**The root cause:** we started from what a model can grade, one page, and not from the promise and the decision. Each plan repaired the fault of the last one, and nobody asked the question again. See P-21 in [the pitfalls](../../pitfalls.md), and [what to check before an experiment](../README.md).
 
 ## Question
 
@@ -93,4 +112,4 @@ SHA-256 on the day of the plan:
 
 - `tasks.json`: `7587c4bd1991b6fe4fd2b5cab4ce9e16dc986c233dde37c7cadf8a531a758a5d`
 - `rubric.json`: `a62d29eb9dcbe74cb66c693efeccc7805f2311217127ad0a6d98e1fec11ced50`
-- `design.json`: `8302cbc396793e443a20d13e9c461f8c8154ebda2018862af5a50182866ce00d`
+- `design.json`: `15ad19e69df399f1558c64793e25741be43b781dd7bcbccac60e192d0d322aca`

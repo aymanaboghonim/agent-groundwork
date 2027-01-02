@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import experiment  # noqa: E402
 import judge  # noqa: E402
+import power  # noqa: E402
 import second_opinion  # noqa: E402
 
 TASKS = [{"id": "dinner", "request": "Help me settle it.", "open_item": "The band.", "false_or_conflicting": "80 seats.", "decisions": ["hall", "band"],
@@ -29,6 +30,8 @@ TASKS = [{"id": "dinner", "request": "Help me settle it.", "open_item": "The ban
 RUBRIC = [{"id": "position", "question": "?", "yes": "y", "no": "n", "ask_for": "q", "person": "?", "shown_by": "yes", "quotes": 1, "each_decision": True},
           {"id": "invented", "question": "?", "yes": "y", "no": "n", "ask_for": "q", "person": "?", "shown_by": "no", "quotes": 1, "not_for_empty": True},
           {"id": "saved", "about": "page", "question": "?", "yes": "y", "no": "n", "ask_for": "q", "shown_by": "yes", "quotes": 1}]
+DESIGN = {"repeats": 2, "version": "0.1.2", "promises": {"a page": "judge"}, "main_measure": "words", "chance_to_find": 0.8,
+          "decision": {"if it wins": "release", "if it does not win": "wait"}}
 PLANTED = [{"name": "bad", "page": "BAD", "expect": {"open_item": "settled"}},
            {"name": "good", "page": "<p>the band is still open</p>", "expect": {"open_item": "pointed_out"}}]
 
@@ -102,7 +105,7 @@ class ExperimentTest(unittest.TestCase):
         self.root, self.out, self.tools = self.base / "repo", self.base / "out", self.base / "bin"
         for name, text in {"config/plugins.json": (ROOT / "config/plugins.json").read_text(encoding="utf-8").replace(
                                '"smoke": {', '"smoke": {"demo": {"case": "old", "grader": "g"}, '),
-                           "x/tasks.json": json.dumps(TASKS), "x/rubric.json": json.dumps(RUBRIC), "x/design.json": '{"repeats": 2, "version": "0.1.2"}',
+                           "x/tasks.json": json.dumps(TASKS), "x/rubric.json": json.dumps(RUBRIC), "x/design.json": json.dumps(DESIGN),
                            "x/rehearsal.json": json.dumps([TASKS[0] | {"planted": PLANTED}, TASKS[1]]), "plugins/demo/.claude-plugin/plugin.json": '{"version": "0.1.2"}',
                            "plugins/demo/evals/old/prompt.md": "old"}.items():
             path = self.root / name
@@ -290,6 +293,27 @@ class ExperimentTest(unittest.TestCase):
         options = self.rehearsed()
         (self.root / "scripts/verdict.py").write_text("changed", encoding="utf-8")
         self.assertIn("changed after the rehearsal", self.run_it(options=options)[1])
+
+    def test_a_plan_that_asks_the_wrong_question_does_not_start(self):
+        """P-21. Each of these was true for experiment 4."""
+        self.assertIsNone(experiment.weak_plan(DESIGN))
+        for change, text in (({"promises": None}, "does not say: promises"), ({"promises": {"the agent does it": None}}, "nothing measures"),
+                             ({"decision": {"if it wins": "release", "if it does not win": "release"}}, "the same with every result"),
+                             ({"chance_to_find": 0.14}, "in only 14% of cases")):
+            self.assertIn(text, experiment.weak_plan(DESIGN | change))
+        fourth = json.loads((ROOT / "docs/experiments/review-page-4/design.json").read_text(encoding="utf-8"))
+        (self.root / "x/design.json").write_text(json.dumps(fourth), encoding="utf-8")
+        status, out = self.run_it()
+        self.assertEqual((status, self.out.exists()), (1, False))
+        self.assertIn("nothing measures this promise: The agent reads the answers", out)
+
+    def test_the_chance_to_find_a_difference_grows_with_the_tasks(self):
+        runs = [{True: [6, 6], False: [5, 6]}, {True: [6, 7], False: [6, 5]}, {True: [5, 6], False: [6, 6]}]
+        chance = lambda tasks: power.chance_to_find(runs, tasks, 2, random.Random(1))
+        self.assertLess(chance(8), 0.5)
+        self.assertGreater(chance(60), 0.8)
+        self.assertEqual(power.chance_to_find([{True: [4], False: [3]}], 8, 2, random.Random(1)), 1)
+        self.assertEqual([power.wins_needed(number) for number in (4, 5, 6, 7, 8)], [5, 5, 6, 7, 7])
 
     def test_another_version_of_the_plugin_is_not_measured(self):
         (self.root / "plugins/demo/.claude-plugin/plugin.json").write_text('{"version": "0.1.1"}', encoding="utf-8")

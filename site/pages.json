@@ -13,6 +13,7 @@
     "docs/repo-settings.md": "repo-settings.md",
     "docs/docs-site.md": "docs-site.md",
     "docs/releases.md": "releases.md",
+    "docs/experiments/README.md": "experiments.md",
     "docs/experiments/review-page-1/README.md": "experiment-1.md",
     "docs/experiments/review-page-2/README.md": "experiment-2.md",
     "docs/experiments/review-page-3/README.md": "experiment-3.md",

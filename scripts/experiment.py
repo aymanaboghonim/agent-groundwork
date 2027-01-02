@@ -52,6 +52,7 @@ OWN_FAILURE = re.compile(r": (timed out after|.*(max.?turns|maximum number of tu
 JUDGES = 4  # at the same time
 LONGEST_SOURCE = 120_000  # characters
 NOT_WORDS = ("script", "style", "template", "noscript")
+CHANCE = 0.8  # our choice of the lowest power for a comparison
 QUICK_WORDS = 150  # our choice: a longer answer to a quick question is too much
 
 LIMITS = """---
@@ -136,6 +137,21 @@ def path_sha(root, plugin, experiment):
     for path in files:
         total.update(f"{path.relative_to(root)}\0".encode() + hashlib.sha256(path.read_bytes()).digest())
     return total.hexdigest()
+
+
+def weak_plan(design):
+    """Why a plan may not start at all, or None. P-21: four plans in a row asked the wrong question, and no check noticed."""
+    missing = [name for name in ("promises", "decision", "main_measure", "chance_to_find") if not design.get(name)]
+    if missing:
+        return f"design.json does not say: {', '.join(missing)}"
+    unmeasured = [promise for promise, measure in design["promises"].items() if not measure]
+    if unmeasured:
+        return f"nothing measures this promise: {'; '.join(unmeasured)}"
+    if design["decision"].get("if it wins") == design["decision"].get("if it does not win"):
+        return "the decision is the same with every result"
+    if design["chance_to_find"] < CHANCE:
+        return f"it finds a real difference in only {design['chance_to_find']:.0%} of cases, and we ask for {CHANCE:.0%}"
+    return None
 
 
 def not_rehearsed(file, sha):
@@ -304,13 +320,17 @@ def main(arguments, root=ROOT, choose=random.SystemRandom()):
     source = folder_of_plan / ("rehearsal.json" if rehearsal else "tasks.json")
     plugin, out = Path(root) / "plugins" / arguments[1], Path(arguments[2])
     sha, problems = path_sha(root, plugin.name, folder_of_plan), []
-    reason = None if rehearsal else not_rehearsed(arguments[4] if len(arguments) == 5 else None, sha)
+    design = json.loads((folder_of_plan / "design.json").read_text(encoding="utf-8"))
+    reason = weak_plan(design)
     if reason:
-        return evals.stop(f"THE REHEARSAL: {reason}", "Start a rehearsal first, and take it all the way to its verdict.")
-    planned = json.loads((folder_of_plan / "design.json").read_text(encoding="utf-8")).get("version")
+        return evals.stop(f"THE PLAN: {reason}", "Read docs/experiments/README.md, and repair the plan before you run anything.")
+    planned = design.get("version")
     found = json.loads((plugin / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
     if planned != found:
         return evals.stop(f"THE PLAN: it is about version {planned} of the plugin, and this is {found}", "Merge the right version, or write a new plan.")
+    reason = None if rehearsal else not_rehearsed(arguments[4] if len(arguments) == 5 else None, sha)
+    if reason:
+        return evals.stop(f"THE REHEARSAL: {reason}", "Start a rehearsal first, and take it all the way to its verdict.")
     if os.environ.get("ANTHROPIC_API_KEY"):
         return evals.stop("YOUR ACCOUNT: ANTHROPIC_API_KEY is set, so the runs would cost real money", "Remove it, then start again.")
     if out.exists() and any(out.iterdir()):
